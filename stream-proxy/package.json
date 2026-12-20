@@ -1,0 +1,14 @@
+{
+  "name": "makemytv-stream-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Authenticated video stream proxy with origin masking, Range streaming, and HLS playlist rewriting.",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/proxy.test.mjs test/auth.test.mjs"
+  }
+}

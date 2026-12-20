@@ -1,0 +1,6 @@
+{
+  "name": "MakeMyTV",
+  "description": "Original short dramas, Live TV channels, and movies with smart link importing, sharing, and a secure admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

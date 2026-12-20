@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MakeMyTV Control Center — Admin Login</title>
+  <meta name="theme-color" content="#0B0C10">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../icons/icon-192.png">
+  <link rel="stylesheet" href="../../styles.css">
+  <style>
+    .admin-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 48px;
+      gap: 18px;
+    }
+    .admin-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+    }
+    .admin-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(255, 181, 71, 0.14);
+      color: var(--secondary);
+      border: 1px solid rgba(255, 181, 71, 0.35);
+    }
+    .admin-email-chip {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .admin-email-chip strong {
+      color: var(--ink);
+      word-break: break-all;
+    }
+    .admin-setup {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .admin-setup h2 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .admin-setup ol {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .admin-setup code {
+      color: #FFDEA8;
+      background: rgba(255, 181, 71, 0.1);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+    .admin-back {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .admin-back:hover { color: var(--ink); }
+    .admin-forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+    .admin-forgot-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--secondary);
+      text-decoration: none;
+    }
+    .admin-forgot-link:hover {
+      color: #FFDEA8;
+      text-decoration: underline;
+    }
+    .pill-btn { text-decoration: none; display: inline-flex; align-items: center; }
+  </style>
+</head>
+<body>
+  <main class="admin-shell">
+    <a href="/app.html" class="admin-back">← Back to MakeMyTV</a>
+
+    <section class="admin-card" aria-labelledby="admin-login-title">
+      <div class="admin-head">
+        <img src="../../assets/logo.jpg" alt="MakeMyTV logo" class="brand-logo">
+        <div>
+          <span class="admin-badge">Control Center</span>
+          <h1 id="admin-login-title" style="font-size:20px;font-weight:800;margin-top:4px;">Admin Login</h1>
+        </div>
+      </div>
+
+      <p class="section-sub">Route: <strong>/admin/login</strong> — Restricted to authorized administrators.</p>
+
+      <div class="admin-email-chip">
+        <span>Authorized Admin</span>
+        <strong id="authorized-admin-email">delhi.stepbrand@gmail.com</strong>
+      </div>
+
+      <div id="admin-config-notice" class="inapp-callout hidden">
+        Backend endpoint not configured yet. Set <code>authBaseUrl</code> in <code>pwa/config.js</code> to your deployed <strong>stream-proxy</strong> HTTPS URL to sign in here with your own 6–8 digit PIN.
+      </div>
+
+      <div id="admin-error-banner" class="auth-error-banner hidden" role="alert"></div>
+
+      <form id="admin-login-form" class="auth-form" novalidate autocomplete="on">
+        <div class="auth-field">
+          <label for="admin-email-input">Admin Email (User ID)</label>
+          <input id="admin-email-input" type="email" name="email" autocomplete="email" inputmode="email" maxlength="160" value="delhi.stepbrand@gmail.com" required>
+        </div>
+
+        <div class="auth-field">
+          <label for="admin-pin-input">6–8 Digit PIN</label>
+          <div class="auth-password-wrap">
+            <input id="admin-pin-input" type="password" name="password" inputmode="numeric" pattern="[0-9]{6,8}" autocomplete="current-password" maxlength="8" placeholder="Enter your 6–8 digit PIN" required>
+            <button id="admin-toggle-pin" class="auth-pw-toggle" type="button" aria-label="Show PIN" aria-pressed="false">Show</button>
+          </div>
+          <div class="admin-forgot-row">
+            <a id="admin-forgot-link" href="/admin/forgot-password/" class="admin-forgot-link">Forgot Password?</a>
+          </div>
+        </div>
+
+        <button id="admin-submit-btn" class="btn-primary-full" type="submit">Sign In to Control Center</button>
+      </form>
+
+      <div id="admin-session-view" class="auth-profile-view hidden">
+        <div class="auth-profile-card">
+          <p id="admin-session-name" class="auth-profile-name"></p>
+          <p id="admin-session-email" class="section-sub"></p>
+          <span class="trust-pill trust-pill-teal">Admin Session Active</span>
+        </div>
+        <button id="admin-logout-btn" class="btn-secondary-full auth-logout-btn" type="button">Sign Out</button>
+      </div>
+
+      <div class="admin-setup">
+        <h2>Credentials &amp; Setup</h2>
+        <ol>
+          <li><strong>Primary Admin Account:</strong> <code>delhi.stepbrand@gmail.com</code> (already configured as a bootstrap admin in <code>firestore.rules</code> and Android <code>Models.kt</code>).</li>
+          <li><strong>Android Admin Studio (Recommended):</strong> Open MakeMyTV → tap <strong>Continue with Google / Gmail</strong> → choose <code>delhi.stepbrand@gmail.com</code>. No separate password is needed.</li>
+          <li><strong>Web PIN Login:</strong> Deploy <code>stream-proxy</code>, set <code>authBaseUrl</code> in <code>pwa/config.js</code>, then register your own <strong>6–8 digit numeric PIN</strong> for <code>delhi.stepbrand@gmail.com</code> via <code>POST /api/auth/register</code>.</li>
+          <li><strong>Security:</strong> Plaintext passwords are never hardcoded in source code or client files.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../config.js"></script>
+  <script src="./admin-login.js" defer></script>
+</body>
+</html>

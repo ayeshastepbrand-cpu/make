@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Android TV / Google TV compatibility while keeping full phone and tablet support -->
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.faketouch"
+        android:required="false" />
+
+    <application
+        android:name=".MakeMyTVApp"
+        android:allowBackup="true"
+        android:banner="@drawable/tv_banner"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.VibeTV">
+
+        <property
+            android:name="android.software.leanback.supports_touch"
+            android:value="true" />
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.VibeTV">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+
+            <!-- Custom URI scheme used by smart redirector when opening the native Android app -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="makemytv" />
+            </intent-filter>
+
+            <!-- HTTPS Android App Links (verified via /.well-known/assetlinks.json once PWA host is live) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="makemytv.app" />
+                <data android:scheme="https" android:host="www.makemytv.app" />
+                <data android:scheme="https" android:host="gen-lang-client-0531953026.web.app" />
+                <data android:scheme="https" android:host="gen-lang-client-0531953026.firebaseapp.com" />
+                <data android:path="/" />
+                <data android:pathPrefix="/open" />
+                <data android:pathPrefix="/series" />
+                <data android:pathPrefix="/watch" />
+                <data android:pathPrefix="/live" />
+                <data android:pathPrefix="/movies" />
+                <data android:pathPrefix="/reels" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

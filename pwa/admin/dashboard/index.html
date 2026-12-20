@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MakeMyTV Control Center — Admin Dashboard</title>
+  <meta name="theme-color" content="#0B0C10">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../icons/icon-192.png">
+  <link rel="stylesheet" href="../../styles.css">
+  <style>
+    .dash-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .dash-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .dash-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dash-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .dash-tab {
+      border: 1px solid var(--border);
+      background: var(--elevated);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dash-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .dash-panel { display: none; flex-direction: column; gap: 16px; }
+    .dash-panel.active { display: flex; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .kpi-card, .dash-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 28px; font-weight: 800; color: var(--ink); }
+    .dash-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .dash-field { display: flex; flex-direction: column; gap: 5px; }
+    .dash-field label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .dash-field input, .dash-field textarea, .dash-field select {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--ink);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .dash-list { display: flex; flex-direction: column; gap: 10px; }
+    .dash-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+    }
+    .dash-row-main { flex: 1; min-width: 180px; }
+    .dash-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dash-btn-sm {
+      border: 1px solid var(--border);
+      background: var(--high);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dash-btn-danger { border-color: rgba(255, 59, 78, 0.5); color: #FFB3BA; }
+    .dash-preview-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--elevated);
+    }
+    .dash-note {
+      font-size: 12px;
+      color: #FFDEA8;
+      background: rgba(255, 181, 71, 0.1);
+      border: 1px solid rgba(255, 181, 71, 0.3);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .dash-gate {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .hidden { display: none !important; }
+    .pill-btn { text-decoration: none; display: inline-flex; align-items: center; }
+  </style>
+</head>
+<body>
+  <div id="dash-loading" class="dash-gate" role="status">Verifying admin session…</div>
+
+  <main id="dash-app" class="dash-wrap hidden">
+    <header class="dash-header">
+      <div class="dash-brand">
+        <img src="../../assets/logo.jpg" alt="MakeMyTV logo" class="brand-logo">
+        <div>
+          <h1 style="font-size:18px;font-weight:800;">MakeMyTV Control Center</h1>
+          <p id="dash-admin-subtitle" class="section-sub">Protected route: /admin/dashboard</p>
+        </div>
+      </div>
+      <div class="row-gap">
+        <a href="/app.html" class="pill-btn pill-ghost">View App</a>
+        <button id="dash-logout-btn" class="pill-btn pill-accent" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="dash-note">
+      Local Web Draft Storage: Inventory &amp; layout edits here are saved in your browser for quick planning and preview. To publish live catalog updates to Android &amp; TV users, sign in with Google in the MakeMyTV Android app → <strong>Admin Studio</strong> (backed by Firestore).
+    </div>
+
+    <nav class="dash-tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="dash-tab active" type="button" data-panel="overview">Overview</button>
+      <button class="dash-tab" type="button" data-panel="inventory">Inventory &amp; Products</button>
+      <button class="dash-tab" type="button" data-panel="media">Media &amp; Optimization</button>
+      <button class="dash-tab" type="button" data-panel="layout">Content &amp; Layout</button>
+      <button class="dash-tab" type="button" data-panel="settings">Settings &amp; Auth</button>
+    </nav>
+
+    <!-- 1. OVERVIEW -->
+    <section id="panel-overview" class="dash-panel active">
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Total Items</span>
+          <strong id="kpi-total" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Active Categories</span>
+          <strong id="kpi-categories" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">In Stock / Published</span>
+          <strong id="kpi-active" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">System Status</span>
+          <strong id="kpi-status" class="kpi-value" style="font-size:20px;color:#7EE787;">Verified</strong>
+        </article>
+      </div>
+      <article class="dash-card">
+        <h2 style="font-size:15px;font-weight:700;">Recent Updates</h2>
+        <div id="overview-recent" class="dash-list"></div>
+      </article>
+    </section>
+
+    <!-- 2. INVENTORY & PRODUCTS -->
+    <section id="panel-inventory" class="dash-panel">
+      <div class="dash-grid-2">
+        <form id="inv-form" class="dash-card">
+          <h2 id="inv-form-title" style="font-size:15px;font-weight:700;">Add Catalog Item</h2>
+          <input id="inv-id" type="hidden">
+          <div class="dash-field">
+            <label for="inv-name">Product / Show Name *</label>
+            <input id="inv-name" type="text" maxlength="100" required placeholder="e.g., Ishq Express Season 2">
+          </div>
+          <div class="dash-field">
+            <label for="inv-desc">Description</label>
+            <textarea id="inv-desc" rows="3" maxlength="500" placeholder="Short synopsis or product details"></textarea>
+          </div>
+          <div class="dash-grid-2" style="gap:10px;">
+            <div class="dash-field">
+              <label for="inv-category">Category</label>
+              <select id="inv-category">
+                <option value="Romance">Romance</option>
+                <option value="Thriller">Thriller</option>
+                <option value="Drama">Drama</option>
+                <option value="Action">Action</option>
+                <option value="Movies">Movies</option>
+                <option value="Live TV">Live TV</option>
+                <option value="Upcoming">Upcoming</option>
+              </select>
+            </div>
+            <div class="dash-field">
+              <label for="inv-price">Price / Coins</label>
+              <input id="inv-price" type="number" min="0" step="1" value="0">
+            </div>
+          </div>
+          <div class="dash-grid-2" style="gap:10px;">
+            <div class="dash-field">
+              <label for="inv-stock">Stock / Episodes</label>
+              <input id="inv-stock" type="number" min="0" step="1" value="1">
+            </div>
+            <div class="dash-field">
+              <label for="inv-image">Image URL (WebP / AVIF)</label>
+              <input id="inv-image" type="url" maxlength="1000" placeholder="https://.../poster.webp">
+            </div>
+          </div>
+          <div class="row-gap" style="margin-top:4px;">
+            <button type="submit" class="btn-primary-sm">Save Item</button>
+            <button id="inv-cancel-btn" type="button" class="dash-btn-sm hidden">Cancel Edit</button>
+          </div>
+        </form>
+
+        <article class="dash-card">
+          <h2 style="font-size:15px;font-weight:700;">Inventory List</h2>
+          <div id="inv-list" class="dash-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. MEDIA & OPTIMIZATION -->
+    <section id="panel-media" class="dash-panel">
+      <div class="dash-grid-2">
+        <article class="dash-card">
+          <h2 style="font-size:15px;font-weight:700;">Format Inspector</h2>
+          <div class="dash-field">
+            <label for="media-check-url">Image or Stream URL</label>
+            <input id="media-check-url" type="url" placeholder="https://cdn.example.com/banner.webp or stream.m3u8">
+          </div>
+          <button id="media-check-btn" type="button" class="btn-primary-sm" style="align-self:flex-start;">Inspect Format</button>
+          <p id="media-check-result" class="section-sub">Recommended: <strong>WebP / AVIF</strong> for images, <strong>H.264 / H.265</strong> (MP4 or HLS) for TV &amp; mobile playback.</p>
+          <img id="media-preview-img" class="dash-preview-img hidden" alt="Media preview">
+        </article>
+
+        <article class="dash-card">
+          <h2 style="font-size:15px;font-weight:700;">AI Image Optimization Prompt Builder</h2>
+          <div class="dash-field">
+            <label for="prompt-subject">Title / Subject</label>
+            <input id="prompt-subject" type="text" placeholder="e.g., Monsoon mystery drama poster">
+          </div>
+          <div class="dash-field">
+            <label for="prompt-ratio">Placement</label>
+            <select id="prompt-ratio">
+              <option value="16:9 TV Banner (640x360 xhdpi WebP)">16:9 TV Banner</option>
+              <option value="16:9 Homepage Hero (WebP/AVIF)">16:9 Homepage Hero</option>
+              <option value="3:4 Drama Poster (WebP/AVIF)">3:4 Drama Poster</option>
+            </select>
+          </div>
+          <textarea id="prompt-output" rows="4" readonly></textarea>
+          <button id="prompt-copy-btn" type="button" class="dash-btn-sm" style="align-self:flex-start;">Copy Prompt</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. CONTENT & LAYOUT -->
+    <section id="panel-layout" class="dash-panel">
+      <div class="dash-grid-2">
+        <form id="layout-form" class="dash-card">
+          <h2 style="font-size:15px;font-weight:700;">Homepage Banner &amp; Promo</h2>
+          <div class="dash-field">
+            <label for="layout-banner-title">Hero Banner Headline</label>
+            <input id="layout-banner-title" type="text" maxlength="100">
+          </div>
+          <div class="dash-field">
+            <label for="layout-promo-text">Promotional Subtext</label>
+            <textarea id="layout-promo-text" rows="3" maxlength="240"></textarea>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);">
+            <input id="layout-featured-toggle" type="checkbox"> Show Featured Originals Section
+          </label>
+          <button type="submit" class="btn-primary-sm" style="align-self:flex-start;">Save Layout Draft</button>
+        </form>
+
+        <article class="dash-card">
+          <h2 style="font-size:15px;font-weight:700;">Category Order</h2>
+          <div id="layout-categories" class="dash-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. SETTINGS & AUTH -->
+    <section id="panel-settings" class="dash-panel">
+      <article class="dash-card">
+        <h2 style="font-size:15px;font-weight:700;">Active Admin Session</h2>
+        <div class="dash-row">
+          <div class="dash-row-main">
+            <strong id="settings-email"></strong>
+            <p id="settings-auth-meta" class="section-sub"></p>
+          </div>
+          <span class="trust-pill trust-pill-teal">Session Verified</span>
+        </div>
+        <div class="dash-row">
+          <div class="dash-row-main">
+            <strong>Stream Proxy Endpoint</strong>
+            <p id="settings-proxy-url" class="section-sub"></p>
+          </div>
+        </div>
+        <div class="row-gap">
+          <button id="settings-logout-btn" type="button" class="dash-btn-sm dash-btn-danger">Sign Out &amp; Revoke Session</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="../../config.js"></script>
+  <script src="./admin-dashboard.js" defer></script>
+</body>
+</html>

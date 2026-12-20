@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.aistudio.vibetv.kqxmrp",
+      "sha256_cert_fingerprints": [
+        "B9:F7:32:97:ED:16:27:8D:94:A2:B8:03:95:45:A7:8D:4C:09:C9:31:15:D3:1F:B2:53:A5:6B:A5:12:4E:9A:E7"
+      ]
+    }
+  }
+]

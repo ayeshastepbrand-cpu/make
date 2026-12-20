@@ -1,0 +1,321 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with private email and onboarding preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display name (1-80 chars)." },
+        "email": { "type": "string", "format": "email", "description": "Private email address (PII)." },
+        "photoUrl": { "type": "string", "format": "uri", "description": "Optional avatar image URL." },
+        "sharePromptSeen": { "type": "boolean", "description": "Whether the optional post-login share dialog was shown." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "WatchlistEntry": {
+      "title": "WatchlistEntry",
+      "description": "A user's saved movie, live TV channel, or video wallpaper bookmark.",
+      "type": "object",
+      "properties": {
+        "mediaId": { "type": "string", "description": "Referenced media_items document ID." },
+        "title": { "type": "string", "description": "Cached title snapshot." },
+        "mediaType": { "type": "string", "enum": ["MOVIE", "LIVE_TV", "WALLPAPER", "SERIES"], "description": "Media format type." },
+        "thumbnailUrl": { "type": "string", "format": "uri", "description": "Optional poster or thumbnail URL." },
+        "streamUrl": { "type": "string", "format": "uri", "description": "Direct stream URL." },
+        "category": { "type": "string", "description": "Optional genre or category." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["mediaId", "title", "mediaType", "streamUrl", "createdAt"]
+    },
+    "WatchHistoryEntry": {
+      "title": "WatchHistoryEntry",
+      "description": "Recently played stream record for quick resume.",
+      "type": "object",
+      "properties": {
+        "mediaId": { "type": "string", "description": "Media identifier or link hash." },
+        "title": { "type": "string", "description": "Title of the played stream." },
+        "mediaType": { "type": "string", "enum": ["MOVIE", "LIVE_TV", "WALLPAPER", "SERIES"], "description": "Media format type." },
+        "thumbnailUrl": { "type": "string", "format": "uri", "description": "Optional poster URL." },
+        "streamUrl": { "type": "string", "format": "uri", "description": "Direct stream URL." },
+        "category": { "type": "string", "description": "Optional genre or category." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "First played server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last played server timestamp." }
+      },
+      "required": ["mediaId", "title", "mediaType", "streamUrl", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Immutable trusted marker document assigning the admin role to a verified UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "description": "Verified lowercase admin email matching the auth token." },
+        "role": { "type": "string", "enum": ["admin"], "description": "Assigned role literal ('admin')." },
+        "assignedBy": { "type": "string", "enum": ["auto_bootstrap"], "description": "How the admin role was assigned on sign-in." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp." }
+      },
+      "required": ["email", "role", "assignedBy", "createdAt"]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Lightweight metadata entry pointing to an external stream URL for zero-storage-bloat delivery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Title (1-120 chars)." },
+        "description": { "type": "string", "description": "Optional synopsis (up to 1000 chars)." },
+        "mediaType": { "type": "string", "enum": ["MOVIE", "LIVE_TV", "WALLPAPER"], "description": "Catalog section." },
+        "category": { "type": "string", "description": "Category label (1-40 chars)." },
+        "streamUrl": { "type": "string", "format": "uri", "description": "Direct HTTP/HTTPS stream or video URL." },
+        "sourcePageUrl": { "type": "string", "format": "uri", "description": "Optional original pasted webpage URL." },
+        "thumbnailUrl": { "type": "string", "format": "uri", "description": "Optional poster/thumbnail HTTP/HTTPS URL." },
+        "durationLabel": { "type": "string", "description": "Optional runtime or LIVE label." },
+        "qualityLabel": { "type": "string", "description": "Optional quality badge such as HD or 4K." },
+        "language": { "type": "string", "description": "Optional language tag." },
+        "featured": { "type": "boolean", "description": "Whether highlighted in the Home hero showcase." },
+        "published": { "type": "boolean", "description": "Whether visible to regular signed-in viewers." },
+        "createdBy": { "type": "string", "description": "Admin UID who added this item." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["title", "mediaType", "category", "streamUrl", "featured", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AdBanner": {
+      "title": "AdBanner",
+      "description": "Admin-managed sponsored advertisement banner displayed inside the app.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Sponsor headline (1-80 chars)." },
+        "subtitle": { "type": "string", "description": "Optional supporting copy (up to 160 chars)." },
+        "ctaLabel": { "type": "string", "description": "Call-to-action button text (1-30 chars)." },
+        "imageUrl": { "type": "string", "format": "uri", "description": "Optional banner image HTTP/HTTPS URL." },
+        "targetUrl": { "type": "string", "format": "uri", "description": "Destination HTTP/HTTPS URL." },
+        "placement": { "type": "string", "enum": ["HOME", "LIVE_TV", "MOVIES", "ALL"], "description": "Where the banner appears." },
+        "active": { "type": "boolean", "description": "Whether currently visible to viewers." },
+        "priority": { "type": "integer", "description": "Sort priority (0-1000)." },
+        "createdBy": { "type": "string", "description": "Admin UID who created the banner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "ctaLabel", "targetUrl", "placement", "active", "priority", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AdInquiry": {
+      "title": "AdInquiry",
+      "description": "Advertisement inquiry submitted by a signed-in user from the Advertise sheet.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Submitter Firebase Auth UID." },
+        "brandName": { "type": "string", "description": "Business or channel name (2-80 chars)." },
+        "contactEmail": { "type": "string", "format": "email", "description": "Contact email address (PII)." },
+        "message": { "type": "string", "description": "Campaign details (5-500 chars)." },
+        "budgetLabel": { "type": "string", "description": "Optional budget note." },
+        "status": { "type": "string", "enum": ["NEW", "REVIEWED", "CLOSED"], "description": "Admin review status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "brandName", "contactEmail", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Public promotion and share message configuration editable by admins.",
+      "type": "object",
+      "properties": {
+        "channelName": { "type": "string", "description": "Brand or channel display name (1-60 chars)." },
+        "shareMessage": { "type": "string", "description": "Default text included when users share the app (1-400 chars)." },
+        "promoUrl": { "type": "string", "format": "uri", "description": "Default channel or app link shared with friends." },
+        "advertiseContact": { "type": "string", "description": "Optional advertiser contact email or note." },
+        "updatedBy": { "type": "string", "description": "Admin UID who last updated config." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["channelName", "shareMessage", "promoUrl", "updatedBy", "updatedAt"]
+    },
+    "VideoAdConfig": {
+      "title": "VideoAdConfig",
+      "description": "Global ads toggle and VAST/VPAID/VMAP video ad tag configuration editable by admins.",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "description": "Master Enable Ads toggle (true = Yes, render ads; false = No, skip all ads)." },
+        "vpaidEnabled": { "type": "boolean", "description": "Enable sandboxed VPAID 2.0 interactive ads via Google IMA SDK." },
+        "livePreRollEnabled": { "type": "boolean", "description": "Allow pre-roll video ads before Live TV playback when ads are enabled." },
+        "vmapTagUrl": { "type": "string", "format": "uri", "description": "Optional all-in-one VMAP tag URL (up to 4000 chars) overriding individual VOD slots." },
+        "preRollTagUrl": { "type": "string", "format": "uri", "description": "Optional VAST/VPAID pre-roll tag URL (up to 4000 chars)." },
+        "midRollTagUrl": { "type": "string", "format": "uri", "description": "Optional VAST/VPAID mid-roll tag URL (up to 4000 chars)." },
+        "postRollTagUrl": { "type": "string", "format": "uri", "description": "Optional VAST/VPAID post-roll tag URL (up to 4000 chars)." },
+        "midRollIntervalSec": { "type": "integer", "description": "Mid-roll ad break interval in seconds for VOD playback (30-7200)." },
+        "updatedBy": { "type": "string", "description": "Admin UID who last updated ad settings." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["enabled", "vpaidEnabled", "livePreRollEnabled", "midRollIntervalSec", "updatedBy", "updatedAt"]
+    },
+    "StreamProxyConfig": {
+      "title": "StreamProxyConfig",
+      "description": "Backend stream proxy toggle and base URL editable by admins to mask video origin sources.",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "description": "Whether to route stream playback through the configured proxy endpoint." },
+        "proxyBaseUrl": { "type": "string", "format": "uri", "description": "Optional public HTTPS base URL of the stream proxy service (up to 500 chars)." },
+        "updatedBy": { "type": "string", "description": "Admin UID who last updated proxy settings." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["enabled", "updatedBy", "updatedAt"]
+    },
+    "UserWallet": {
+      "title": "UserWallet",
+      "description": "Owner-isolated virtual reward coins wallet, daily check-in streak, and completed daily reward tasks.",
+      "type": "object",
+      "properties": {
+        "coins": { "type": "integer", "description": "Current virtual reward coin balance (0-1000000)." },
+        "streak": { "type": "integer", "description": "Consecutive daily check-in streak (0-3650)." },
+        "lastCheckInDate": { "type": "string", "description": "Optional YYYY-MM-DD of the most recent daily check-in." },
+        "completedTasks": { "type": "array", "items": { "type": "string" }, "description": "Recent daily task claim keys (e.g. share:2026-12-18)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["coins", "streak", "completedTasks", "createdAt", "updatedAt"]
+    },
+    "UnlockedEpisode": {
+      "title": "UnlockedEpisode",
+      "description": "Marker recording a micro-drama episode unlocked by a user via coins or sponsored preview.",
+      "type": "object",
+      "properties": {
+        "seriesId": { "type": "string", "description": "Parent series document ID." },
+        "episodeId": { "type": "string", "description": "Unlocked episode document ID." },
+        "method": { "type": "string", "enum": ["COINS", "PROMO", "BUNDLE"], "description": "Unlock method." },
+        "coinsSpent": { "type": "integer", "description": "Optional virtual coins spent." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["seriesId", "episodeId", "method", "createdAt"]
+    },
+    "LikedEpisode": {
+      "title": "LikedEpisode",
+      "description": "A user's heart/like on a micro-drama episode.",
+      "type": "object",
+      "properties": {
+        "seriesId": { "type": "string", "description": "Parent series ID." },
+        "episodeId": { "type": "string", "description": "Liked episode ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["seriesId", "episodeId", "createdAt"]
+    },
+    "WatchProgress": {
+      "title": "WatchProgress",
+      "description": "Per-series playback position for Continue Watching resume.",
+      "type": "object",
+      "properties": {
+        "seriesId": { "type": "string", "description": "Series ID." },
+        "seriesTitle": { "type": "string", "description": "Cached series title." },
+        "posterUrl": { "type": "string", "format": "uri", "description": "Optional series poster URL." },
+        "episodeId": { "type": "string", "description": "Last watched episode ID." },
+        "episodeNumber": { "type": "integer", "description": "1-based episode index." },
+        "positionMs": { "type": "integer", "description": "Playback position in milliseconds." },
+        "durationMs": { "type": "integer", "description": "Total episode duration in milliseconds." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["seriesId", "seriesTitle", "episodeId", "episodeNumber", "positionMs", "durationMs", "createdAt", "updatedAt"]
+    },
+    "DramaSeries": {
+      "title": "DramaSeries",
+      "description": "Admin-managed vertical micro-drama series metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Series title (1-120 chars)." },
+        "genre": { "type": "string", "description": "Primary genre (1-40 chars)." },
+        "language": { "type": "string", "description": "Primary language (1-30 chars)." },
+        "synopsis": { "type": "string", "description": "Series description (0-1000 chars)." },
+        "posterUrl": { "type": "string", "format": "uri", "description": "Optional vertical poster URL." },
+        "rating": { "type": "string", "description": "Optional display rating (e.g. 4.8)." },
+        "viewsLabel": { "type": "string", "description": "Optional display views label." },
+        "badge": { "type": "string", "description": "Optional pill badge such as HOT or NEW." },
+        "freeEpisodeCount": { "type": "integer", "description": "Number of initial free episodes (0-500)." },
+        "episodeCost": { "type": "integer", "description": "Virtual coin cost per locked episode (0-1000)." },
+        "episodeCount": { "type": "integer", "description": "Cached episode count (0-2000)." },
+        "featured": { "type": "boolean", "description": "Whether featured in the Home hero carousel." },
+        "trending": { "type": "boolean", "description": "Whether shown in trending micro-dramas." },
+        "published": { "type": "boolean", "description": "Whether visible to viewers." },
+        "createdBy": { "type": "string", "description": "Admin UID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "genre", "language", "synopsis", "freeEpisodeCount", "episodeCost", "episodeCount", "featured", "trending", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "DramaEpisode": {
+      "title": "DramaEpisode",
+      "description": "Single episode inside a micro-drama series.",
+      "type": "object",
+      "properties": {
+        "seriesId": { "type": "string", "description": "Parent series document ID." },
+        "episodeNumber": { "type": "integer", "description": "1-based episode number (1-2000)." },
+        "title": { "type": "string", "description": "Episode title (1-120 chars)." },
+        "synopsis": { "type": "string", "description": "Optional short episode hook (0-400 chars)." },
+        "streamUrl": { "type": "string", "format": "uri", "description": "Direct HTTP/HTTPS stream URL." },
+        "thumbnailUrl": { "type": "string", "format": "uri", "description": "Optional frame thumbnail URL." },
+        "durationLabel": { "type": "string", "description": "Duration label such as 2:15." },
+        "published": { "type": "boolean", "description": "Whether visible to viewers." },
+        "createdBy": { "type": "string", "description": "Admin UID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["seriesId", "episodeNumber", "title", "streamUrl", "durationLabel", "published", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user profiles."
+    },
+    "/users/{userId}/watchlist/{itemId}": {
+      "schema": { "$ref": "#/entities/WatchlistEntry" },
+      "description": "Owner-isolated saved streams."
+    },
+    "/users/{userId}/history/{itemId}": {
+      "schema": { "$ref": "#/entities/WatchHistoryEntry" },
+      "description": "Owner-isolated recently watched streams."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Rules-enforced admin UID registry auto-populated on verified bootstrap admin sign-in; hidden from non-admins."
+    },
+    "/media_items/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Movies, live TV channels, and video wallpapers catalog."
+    },
+    "/ad_banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/AdBanner" },
+      "description": "Sponsored advertisement banners."
+    },
+    "/ad_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/AdInquiry" },
+      "description": "Incoming advertisement placement inquiries."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "App-wide configuration documents: public (AppConfig), video_ads (VideoAdConfig), and stream_proxy (StreamProxyConfig)."
+    },
+    "/users/{userId}/wallet/{walletId}": {
+      "schema": { "$ref": "#/entities/UserWallet" },
+      "description": "Owner-isolated virtual reward coins wallet (document ID: main)."
+    },
+    "/users/{userId}/unlocked/{episodeId}": {
+      "schema": { "$ref": "#/entities/UnlockedEpisode" },
+      "description": "Owner-isolated unlocked micro-drama episodes."
+    },
+    "/users/{userId}/likes/{episodeId}": {
+      "schema": { "$ref": "#/entities/LikedEpisode" },
+      "description": "Owner-isolated liked micro-drama episodes."
+    },
+    "/users/{userId}/progress/{seriesId}": {
+      "schema": { "$ref": "#/entities/WatchProgress" },
+      "description": "Owner-isolated per-series playback resume markers."
+    },
+    "/series/{seriesId}": {
+      "schema": { "$ref": "#/entities/DramaSeries" },
+      "description": "Vertical micro-drama series catalog."
+    },
+    "/series/{seriesId}/episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/DramaEpisode" },
+      "description": "Episodes belonging to a micro-drama series."
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-android-vibetv-20f9377d-cf1c-4052-b8e1-31a48d60f1ac",
+      "rules": "firestore.rules"
+    }
+  ],
+  "hosting": {
+    "public": "pwa",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "!/.well-known/**",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "/.well-known/assetlinks.json",
+        "headers": [
+          { "key": "Content-Type", "value": "application/json" }
+        ]
+      },
+      {
+        "source": "/manifest.webmanifest",
+        "headers": [
+          { "key": "Content-Type", "value": "application/manifest+json" }
+        ]
+      },
+      {
+        "source": "/sw.js",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      }
+    ],
+    "rewrites": [
+      { "source": "/open", "destination": "/index.html" },
+      { "source": "/series/**", "destination": "/index.html" },
+      { "source": "/watch/**", "destination": "/index.html" },
+      { "source": "/reels/**", "destination": "/index.html" },
+      { "source": "/live", "destination": "/index.html" },
+      { "source": "/movies", "destination": "/index.html" }
+    ]
+  },
+  "emulators": {
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8085
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
+}

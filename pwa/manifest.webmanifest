@@ -1,0 +1,31 @@
+{
+  "name": "MakeMyTV",
+  "short_name": "MakeMyTV",
+  "description": "Original AI-cast short dramas, Live TV channels, and movies streamed directly to your device.",
+  "start_url": "./app.html?mode=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0C10",
+  "theme_color": "#0B0C10",
+  "categories": ["entertainment", "video"],
+  "icons": [
+    {
+      "src": "./icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

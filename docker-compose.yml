@@ -1,0 +1,23 @@
+services:
+  stream-proxy:
+    build:
+      context: ./stream-proxy
+    restart: unless-stopped
+    env_file:
+      - ./stream-proxy/.env
+    expose:
+      - "8080"
+
+  nginx:
+    build:
+      context: ./nginx
+    restart: unless-stopped
+    depends_on:
+      - stream-proxy
+    ports:
+      - "80:80"
+    volumes:
+      - nginx_api_cache:/var/cache/nginx/api
+
+volumes:
+  nginx_api_cache:

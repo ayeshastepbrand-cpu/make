@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MakeMyTV — Original Stories, Live TV &amp; Movies</title>
+  <meta name="description" content="Watch original AI-cast short dramas, Live TV channels, and movies directly on your phone. Opens the native app on Android and the installable PWA on iPhone &amp; iPad.">
+  <meta name="theme-color" content="#0B0C10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MakeMyTV">
+  <meta property="og:title" content="MakeMyTV">
+  <meta property="og:description" content="Stream original short dramas, Live TV channels, and movies directly on your device.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/logo.jpg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <script src="/config.js"></script>
+  <script>
+    (function () {
+      var cfg = window.MAKEMYTV_CONFIG || {
+        androidPackage: "com.aistudio.vibetv.kqxmrp",
+        androidScheme: "makemytv"
+      };
+      var ua = navigator.userAgent || "";
+      var isIOS = /iPad|iPhone|iPod/i.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
+      var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true;
+
+      // Normalize pretty path segments (/series/id, /watch/id, /live, /movies, /reels) into query params
+      var params = new URLSearchParams(window.location.search || "");
+      var pathParts = (window.location.pathname || "/").replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+      var safeId = function (v) { return v && /^[a-zA-Z0-9_\-]{1,128}$/.test(v) ? v : ""; };
+      if (pathParts.length > 0) {
+        var head = pathParts[0].toLowerCase();
+        if ((head === "series" || head === "show") && !params.has("series")) {
+          var sid = safeId(pathParts[1]);
+          if (sid) params.set("series", sid);
+          if (pathParts[2] && /^\d{1,4}$/.test(pathParts[2]) && !params.has("ep")) params.set("ep", pathParts[2]);
+        } else if (head === "reels") {
+          var rid = safeId(pathParts[1]);
+          if (rid && !params.has("series")) params.set("series", rid);
+          if (!rid && !params.has("tab")) params.set("tab", "home");
+        } else if ((head === "watch" || head === "play") && !params.has("watch")) {
+          var wid = safeId(pathParts[1]);
+          if (wid) params.set("watch", wid);
+        } else if (head === "live" && !params.has("tab")) {
+          params.set("tab", "live");
+        } else if (head === "movies" && !params.has("tab")) {
+          params.set("tab", "movies");
+        }
+      }
+
+      var forcePwa = params.get("mode") === "pwa" || params.get("noapp") === "1";
+      var pwaParams = new URLSearchParams(params.toString());
+      pwaParams.set("mode", "pwa");
+      var pwaUrl = window.location.origin + "/app.html?" + pwaParams.toString() + (window.location.hash || "");
+
+      // Automatically redirect iOS/iPadOS, standalone PWA launches, forced PWA, and desktop to the PWA interface
+      if (isIOS || isStandalone || forcePwa || !isAndroid) {
+        window.location.replace(pwaUrl);
+        return;
+      }
+
+      // Android: build native deep link + Chrome intent:// URL with graceful PWA fallback
+      var nativeParams = new URLSearchParams(params.toString());
+      nativeParams.delete("mode");
+      nativeParams.delete("noapp");
+      var nativeQuery = nativeParams.toString();
+      var nativeSchemeUrl = cfg.androidScheme + "://open" + (nativeQuery ? "?" + nativeQuery : "");
+      var fallbackUrl = cfg.playStoreUrl || pwaUrl;
+      var intentUrl =
+        "intent://open" + (nativeQuery ? "?" + nativeQuery : "") +
+        "#Intent;scheme=" + encodeURIComponent(cfg.androidScheme) +
+        ";package=" + encodeURIComponent(cfg.androidPackage) +
+        ";S.browser_fallback_url=" + encodeURIComponent(fallbackUrl) +
+        ";end";
+
+      window.__MAKEMYTV_ROUTE__ = {
+        pwaUrl: pwaUrl,
+        nativeSchemeUrl: nativeSchemeUrl,
+        intentUrl: intentUrl,
+        downloadUrl: cfg.playStoreUrl || cfg.apkDownloadUrl || ""
+      };
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0B0C10;
+      --surface: #13151C;
+      --border: #2E3345;
+      --primary: #FF3B4E;
+      --secondary: #FFB547;
+      --ink: #F5F4F0;
+      --muted: #A6ACBC;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #1f1420 0%, var(--bg) 55%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 20px;
+      object-fit: cover;
+      margin: 0 auto 16px;
+      display: block;
+      border: 1px solid var(--border);
+    }
+    h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    p { font-size: 14px; line-height: 1.5; color: var(--muted); margin-bottom: 22px; }
+    .actions { display: flex; flex-direction: column; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 0 18px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #1B1E28; color: var(--ink); border: 1px solid var(--border); }
+    .btn-ghost { color: var(--secondary); font-size: 14px; font-weight: 600; min-height: 44px; }
+    .hidden { display: none; }
+    .hint { margin-top: 14px; font-size: 12px; color: #707789; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="/assets/logo.jpg" alt="MakeMyTV logo">
+    <h1>MakeMyTV</h1>
+    <p id="status-copy">Opening the native Android app for the best streaming experience…</p>
+    <div class="actions">
+      <a id="open-native" class="btn btn-primary" href="/app.html?mode=pwa">Open in MakeMyTV App</a>
+      <a id="download-app" class="btn btn-secondary hidden" href="#">Download Android App</a>
+      <a id="continue-pwa" class="btn btn-ghost" href="/app.html?mode=pwa">Continue in Web App (PWA)</a>
+    </div>
+    <p class="hint">Original short dramas, Live TV &amp; movies • Direct device streaming</p>
+  </main>
+  <noscript>
+    <p style="text-align:center;margin-top:16px;"><a href="/app.html?mode=pwa" style="color:#FFB547;">Open MakeMyTV Web App</a></p>
+  </noscript>
+  <script>
+    (function () {
+      var route = window.__MAKEMYTV_ROUTE__;
+      if (!route) return;
+      var openBtn = document.getElementById("open-native");
+      var dlBtn = document.getElementById("download-app");
+      var pwaBtn = document.getElementById("continue-pwa");
+      var status = document.getElementById("status-copy");
+
+      openBtn.setAttribute("href", route.intentUrl);
+      pwaBtn.setAttribute("href", route.pwaUrl);
+      if (route.downloadUrl) {
+        try {
+          var parsed = new URL(route.downloadUrl);
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            dlBtn.setAttribute("href", parsed.toString());
+            dlBtn.classList.remove("hidden");
+          }
+        } catch (e) {}
+      }
+
+      // Attempt automatic native Android handoff; keep card visible if browser blocks or app isn't installed
+      var launched = false;
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) launched = true;
+      });
+      setTimeout(function () {
+        window.location.href = route.intentUrl;
+      }, 180);
+      setTimeout(function () {
+        if (!launched && !document.hidden) {
+          status.textContent = "Tap below to open the MakeMyTV Android app, or watch instantly in the web app.";
+        }
+      }, 2200);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-vibetv-20f9377d-cf1c-4052-b8e1-31a48d60f1ac</string>
+    <string name="recaptcha_site_key" translatable="false">6LdflEsuAAAAAA4DnfMdVa8Jy55U1RZkail5k2tO</string>
+</resources>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MakeMyTV Control Center — Reset Password</title>
+  <meta name="theme-color" content="#0B0C10">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../icons/icon-192.png">
+  <link rel="stylesheet" href="../../styles.css">
+  <style>
+    .admin-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 48px;
+      gap: 18px;
+    }
+    .admin-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+    }
+    .admin-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(255, 181, 71, 0.14);
+      color: var(--secondary);
+      border: 1px solid rgba(255, 181, 71, 0.35);
+    }
+    .admin-back {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .admin-back:hover { color: var(--ink); }
+    .status-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      background: rgba(45, 212, 191, 0.1);
+      color: #CFFAFE;
+    }
+    .status-banner.error {
+      border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(248, 113, 113, 0.12);
+      color: #FECACA;
+    }
+    .admin-helper-note {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="admin-shell">
+    <a href="/admin/login/" class="admin-back">← Back to Admin Login</a>
+
+    <section class="admin-card" aria-labelledby="forgot-title">
+      <div class="admin-head">
+        <img src="../../assets/logo.jpg" alt="MakeMyTV logo" class="brand-logo">
+        <div>
+          <span class="admin-badge">Control Center</span>
+          <h1 id="forgot-title" style="font-size:20px;font-weight:800;margin-top:4px;">Reset Password</h1>
+        </div>
+      </div>
+
+      <p id="forgot-subtitle" class="section-sub">Route: <strong>/admin/forgot-password</strong> — Enter your registered admin email to receive a reset link.</p>
+
+      <div id="forgot-status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+      <form id="forgot-form" class="auth-form" novalidate>
+        <div class="auth-field">
+          <label for="forgot-email-input">Admin Email</label>
+          <input
+            id="forgot-email-input"
+            type="email"
+            name="email"
+            autocomplete="email"
+            inputmode="email"
+            maxlength="160"
+            placeholder="Enter admin email"
+            required
+          >
+        </div>
+
+        <button id="forgot-submit-btn" class="btn-primary-full" type="submit">Send Reset Link</button>
+      </form>
+
+      <form id="reset-form" class="auth-form hidden" novalidate>
+        <div class="auth-field">
+          <label for="reset-pin-input">New 6–8 Digit PIN</label>
+          <div class="auth-password-wrap">
+            <input
+              id="reset-pin-input"
+              type="password"
+              name="newPin"
+              inputmode="numeric"
+              pattern="[0-9]{6,8}"
+              autocomplete="new-password"
+              maxlength="8"
+              placeholder="Enter new 6–8 digit PIN"
+              required
+            >
+            <button id="reset-toggle-pin" class="auth-pw-toggle" type="button" aria-label="Show PIN" aria-pressed="false">Show</button>
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="reset-confirm-input">Confirm New PIN</label>
+          <input
+            id="reset-confirm-input"
+            type="password"
+            name="confirmPin"
+            inputmode="numeric"
+            pattern="[0-9]{6,8}"
+            autocomplete="new-password"
+            maxlength="8"
+            placeholder="Re-enter your new PIN"
+            required
+          >
+        </div>
+
+        <button id="reset-submit-btn" class="btn-primary-full" type="submit">Save New PIN</button>
+      </form>
+
+      <p class="admin-helper-note">
+        For security, reset links expire after 15 minutes and can only be used once. Emails are sent only after deploying <code>stream-proxy</code> with <code>ADMIN_EMAIL</code>, <code>RESET_TOKEN_SECRET</code>, <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, and <code>SMTP_PASS</code> configured.
+      </p>
+    </section>
+  </main>
+
+  <script src="../../config.js"></script>
+  <script src="./forgot-password.js" defer></script>
+</body>
+</html>

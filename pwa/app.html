@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MakeMyTV</title>
+  <meta name="description" content="Watch original AI-cast short dramas, Live TV channels, and movies directly on your phone.">
+  <meta name="theme-color" content="#0B0C10">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MakeMyTV">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./assets/logo.jpg" alt="MakeMyTV logo" class="brand-logo">
+      <span class="brand-name">MakeMyTV</span>
+    </div>
+    <div class="topbar-actions">
+      <a id="control-center-btn" class="pill-btn pill-ghost" href="/admin/login" aria-label="Open Admin Control Center">Control Center</a>
+      <button id="account-btn" class="pill-btn pill-ghost" type="button" aria-label="Sign in or create account">Sign In</button>
+      <button id="install-btn" class="pill-btn pill-accent hidden" type="button" aria-label="Install MakeMyTV">Install</button>
+      <button id="share-app-btn" class="icon-btn" type="button" aria-label="Share MakeMyTV">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-view active" aria-label="Home">
+      <div id="hero-card" class="hero-card"></div>
+
+      <section class="section social-proof-strip" aria-label="Platform ratings and trust">
+        <span class="trust-pill trust-pill-teal">100,000+ Active Users</span>
+        <span class="trust-pill trust-pill-gold">4.5-Star Rating</span>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>Featured Originals</h2>
+            <p class="section-sub">AI-generated cast &amp; original MakeMyTV stories</p>
+          </div>
+        </div>
+        <div id="originals-grid" class="originals-grid"></div>
+      </section>
+
+      <section class="section">
+        <form id="quick-play-form" class="quick-play" autocomplete="off">
+          <input id="quick-play-input" type="url" inputmode="url" placeholder="Paste any stream link (.m3u8, .mp4)…" aria-label="Direct video stream link" required>
+          <button type="submit" class="btn-primary-sm">Play</button>
+        </form>
+        <p class="micro-note">Streams directly on your device — zero server video load.</p>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Live TV Channels</h2>
+          <button class="text-btn" type="button" data-jump-tab="live">See all</button>
+        </div>
+        <div id="home-live-row" class="h-scroll"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Movies &amp; Shows</h2>
+          <button class="text-btn" type="button" data-jump-tab="movies">See all</button>
+        </div>
+        <div id="home-movies-row" class="h-scroll"></div>
+      </section>
+
+      <section class="section" aria-label="Verified reviews">
+        <div class="section-head">
+          <div>
+            <h2>Loved by Viewers &amp; Critics</h2>
+            <p class="section-sub">Verified feedback from our 100,000+ Make My TV community</p>
+          </div>
+        </div>
+        <div class="reviews-row">
+          <article class="review-card">
+            <p class="review-stars" aria-label="5 out of 5 stars">★★★★★</p>
+            <p class="review-quote">"Make My TV has completely transformed our family movie nights. The recommendations are spot-on!"</p>
+            <p class="review-author">Priya S., Verified User</p>
+          </article>
+          <article class="review-card">
+            <p class="review-stars" aria-label="5 out of 5 stars">★★★★★</p>
+            <p class="review-quote">"Incredible streaming speed and an amazing curation of indie and blockbuster content."</p>
+            <p class="review-author">Rahul M., Verified Critic</p>
+          </article>
+          <article class="review-card">
+            <p class="review-stars" aria-label="5 out of 5 stars">★★★★★</p>
+            <p class="review-quote">"The UI is gorgeous and super intuitive. Worth every single star!"</p>
+            <p class="review-author">Ananya K., Verified User</p>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- LIVE TV TAB -->
+    <section id="tab-live" class="tab-view" aria-label="Live TV">
+      <div class="inline-player-wrap">
+        <video id="live-video" class="video-el" playsinline webkit-playsinline controls preload="metadata"></video>
+        <div class="inline-player-meta">
+          <div>
+            <span class="badge badge-live">LIVE</span>
+            <h2 id="live-now-title">Select a channel</h2>
+            <p id="live-now-desc" class="section-sub">Direct adaptive device stream</p>
+          </div>
+          <div class="row-gap">
+            <button id="live-save-btn" class="icon-btn" type="button" aria-label="Save channel">☆</button>
+            <button id="live-share-btn" class="icon-btn" type="button" aria-label="Share channel">↗</button>
+          </div>
+        </div>
+      </div>
+      <div id="live-categories" class="chip-row" role="tablist" aria-label="Channel categories"></div>
+      <div id="live-list" class="channel-list"></div>
+    </section>
+
+    <!-- MOVIES TAB -->
+    <section id="tab-movies" class="tab-view" aria-label="Movies">
+      <div class="search-wrap">
+        <input id="movie-search" type="search" placeholder="Search movies or genres…" aria-label="Search movies">
+      </div>
+      <div id="movies-grid" class="movies-grid"></div>
+    </section>
+
+    <!-- SAVED TAB -->
+    <section id="tab-saved" class="tab-view" aria-label="Saved">
+      <div class="section-head">
+        <h2>My Watchlist</h2>
+        <span id="saved-count" class="badge badge-muted">0</span>
+      </div>
+      <div id="saved-list" class="channel-list"></div>
+      <div id="saved-empty" class="empty-card hidden">
+        <p class="empty-title">Nothing saved yet</p>
+        <p class="section-sub">Tap Save on any story, movie, or live channel to keep it here on your device.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button class="nav-item active" type="button" data-tab="home">
+      <span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span>
+    </button>
+    <button class="nav-item" type="button" data-tab="live">
+      <span class="nav-icon" aria-hidden="true">◉</span><span>Live TV</span>
+    </button>
+    <button class="nav-item" type="button" data-tab="movies">
+      <span class="nav-icon" aria-hidden="true">▶</span><span>Movies</span>
+    </button>
+    <button class="nav-item" type="button" data-tab="saved">
+      <span class="nav-icon" aria-hidden="true">★</span><span>Saved</span>
+    </button>
+  </nav>
+
+  <!-- SERIES / VIDEO MODAL -->
+  <div id="player-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <button id="modal-close" class="icon-btn" type="button" aria-label="Close player">✕</button>
+        <div class="modal-titles">
+          <h2 id="modal-title"></h2>
+          <p id="modal-subtitle" class="section-sub"></p>
+        </div>
+        <button id="modal-save" class="icon-btn" type="button" aria-label="Save title">☆</button>
+        <button id="modal-share" class="icon-btn" type="button" aria-label="Share title">↗</button>
+      </div>
+      <video id="modal-video" class="video-el modal-video" playsinline webkit-playsinline controls></video>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- CUSTOM iOS INSTALL PROMPT BANNER -->
+  <aside id="ios-install-banner" class="ios-banner hidden" role="region" aria-label="Install MakeMyTV on iOS">
+    <div class="ios-banner-row">
+      <img src="./assets/logo.jpg" alt="" class="ios-banner-logo">
+      <div class="ios-banner-copy">
+        <span id="ios-banner-badge" class="badge badge-ai">IPHONE &amp; IPAD</span>
+        <p id="ios-banner-title" class="ios-banner-title">Get the MakeMyTV App</p>
+        <p id="ios-banner-msg" class="ios-banner-msg">Add to your Home Screen for fullscreen playback, faster launch &amp; instant Live TV.</p>
+      </div>
+      <button id="ios-banner-dismiss" class="ios-banner-close" type="button" aria-label="Dismiss install banner">✕</button>
+    </div>
+    <div class="ios-banner-actions">
+      <button id="ios-banner-cta" class="btn-primary-full ios-banner-cta" type="button">How to Install</button>
+    </div>
+  </aside>
+
+  <!-- iOS ADD TO HOME SCREEN SHEET -->
+  <div id="ios-install-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+    <div class="modal-sheet sheet-compact">
+      <div class="modal-header">
+        <img src="./assets/logo.jpg" alt="" class="brand-logo">
+        <div class="modal-titles">
+          <h2 id="ios-install-title">Install MakeMyTV</h2>
+          <p class="section-sub">Add to your iPhone or iPad Home Screen</p>
+        </div>
+        <button id="ios-install-close" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <p id="ios-inapp-callout" class="inapp-callout hidden">
+        You are viewing MakeMyTV inside an in-app or third-party browser. Tap the menu icon and choose <strong>Open in Safari</strong> first.
+      </p>
+      <ol class="install-steps">
+        <li>
+          <span>Tap the <strong>Share</strong> icon</span>
+          <span class="inline-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+          </span>
+          <span>in Safari's toolbar.</span>
+        </li>
+        <li>
+          <span>Scroll down and tap <strong>Add to Home Screen</strong></span>
+          <span class="inline-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+          </span><span>.</span>
+        </li>
+        <li>Tap <strong>Add</strong> — MakeMyTV launches fullscreen like a native app.</li>
+      </ol>
+      <button id="ios-install-done" class="btn-primary-full" type="button">Got it</button>
+    </div>
+  </div>
+
+  <!-- SHARE SHEET (WHATSAPP + COPY LINK + MORE) -->
+  <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-sheet sheet-compact">
+      <div class="modal-header">
+        <div class="modal-titles">
+          <h2 id="share-modal-title">Share MakeMyTV</h2>
+          <p class="section-sub">Opens the native app on Android &amp; web app on iPhone</p>
+        </div>
+        <button id="share-modal-close" class="icon-btn" type="button" aria-label="Close share sheet">✕</button>
+      </div>
+      <p id="share-preview" class="share-preview"></p>
+      <div class="share-actions">
+        <a id="share-whatsapp-btn" class="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+        <div class="share-row">
+          <button id="share-copy-btn" class="btn-secondary-full" type="button">Copy Link</button>
+          <button id="share-more-btn" class="btn-secondary-full hidden" type="button">More Apps</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL & PASSWORD AUTH MODAL -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-sheet sheet-compact auth-sheet">
+      <div class="modal-header">
+        <div class="modal-titles">
+          <h2 id="auth-modal-title">Sign In</h2>
+          <p id="auth-modal-subtitle" class="section-sub">Sign in securely using your email and 6–8 digit PIN.</p>
+        </div>
+        <button id="auth-modal-close" class="icon-btn" type="button" aria-label="Close account modal">✕</button>
+      </div>
+
+      <p id="auth-config-notice" class="inapp-callout hidden">
+        Backend endpoint not configured yet. Set <code>authBaseUrl</code> in <code>pwa/config.js</code> to your running <strong>stream-proxy</strong> HTTPS URL to enable live registration and sign-in.
+      </p>
+
+      <div id="auth-error-banner" class="auth-error-banner hidden" role="alert"></div>
+
+      <form id="auth-form" class="auth-form" novalidate autocomplete="on">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button id="auth-tab-signin" class="auth-tab active" type="button" role="tab" aria-selected="true">Sign In</button>
+          <button id="auth-tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <div id="auth-name-group" class="auth-field hidden">
+          <label for="auth-name-input">Full name</label>
+          <input id="auth-name-input" type="text" name="displayName" autocomplete="name" maxlength="80" placeholder="Priya Sharma">
+          <p id="auth-name-error" class="auth-field-error hidden" role="alert"></p>
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-email-input">Email address</label>
+          <input id="auth-email-input" type="email" name="email" autocomplete="email" inputmode="email" maxlength="160" placeholder="you@example.com" required>
+          <p id="auth-email-error" class="auth-field-error hidden" role="alert"></p>
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-password-input">6–8 digit PIN</label>
+          <div class="auth-password-wrap">
+            <input id="auth-password-input" type="password" name="password" inputmode="numeric" pattern="[0-9]{6,8}" autocomplete="current-password" maxlength="8" placeholder="Enter 6–8 digits" required>
+            <button id="auth-toggle-password" class="auth-pw-toggle" type="button" aria-label="Show PIN" aria-pressed="false">Show</button>
+          </div>
+          <p id="auth-password-error" class="auth-field-error hidden" role="alert"></p>
+        </div>
+
+        <div id="auth-strength-wrap" class="auth-strength-wrap hidden" aria-live="polite">
+          <div class="auth-strength-bars" aria-hidden="true">
+            <span class="auth-strength-bar"></span>
+            <span class="auth-strength-bar"></span>
+            <span class="auth-strength-bar"></span>
+            <span class="auth-strength-bar"></span>
+          </div>
+          <span id="auth-strength-label" class="auth-strength-label">PIN strength</span>
+          <ul class="auth-rules">
+            <li id="auth-rule-digits">6 to 8 numbers only (0–9)</li>
+          </ul>
+        </div>
+
+        <div id="auth-confirm-group" class="auth-field hidden">
+          <label for="auth-confirm-input">Confirm PIN</label>
+          <div class="auth-password-wrap">
+            <input id="auth-confirm-input" type="password" name="confirmPassword" inputmode="numeric" pattern="[0-9]{6,8}" autocomplete="new-password" maxlength="8" placeholder="Re-enter 6–8 digits">
+            <button id="auth-toggle-confirm" class="auth-pw-toggle" type="button" aria-label="Show confirmation PIN" aria-pressed="false">Show</button>
+          </div>
+          <p id="auth-confirm-error" class="auth-field-error hidden" role="alert"></p>
+        </div>
+
+        <button id="auth-submit-btn" class="btn-primary-full" type="submit">Sign In</button>
+        <p class="auth-security-note">Secured with scrypt hashing, HMAC-bound CSRF tokens, rate limiting, and in-memory session tokens.</p>
+      </form>
+
+      <div id="auth-profile-view" class="auth-profile-view hidden">
+        <div class="auth-profile-card">
+          <p id="auth-profile-name" class="auth-profile-name"></p>
+          <p id="auth-profile-email" class="section-sub"></p>
+          <span class="trust-pill trust-pill-teal">Session Active</span>
+        </div>
+        <button id="auth-logout-btn" class="btn-secondary-full auth-logout-btn" type="button">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" crossorigin="anonymous" defer></script>
+  <script src="./auth-component.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
