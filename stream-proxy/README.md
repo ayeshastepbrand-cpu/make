@@ -32,7 +32,7 @@ gcloud run deploy makemytv-stream-proxy \
   --project gen-lang-client-0531953026 \
   --region asia-south1 \
   --allow-unauthenticated \
-  --set-env-vars "FIREBASE_PROJECT_ID=gen-lang-client-0531953026,ALLOWED_STREAM_HOSTS=commondatastorage.googleapis.com,test-streams.mux.dev,ALLOWED_ORIGINS=https://gen-lang-client-0531953026.web.app,PUBLIC_APP_URL=https://gen-lang-client-0531953026.web.app,ADMIN_EMAIL=delhi.stepbrand@gmail.com,SMTP_HOST=smtp.gmail.com,SMTP_PORT=587,SMTP_USER=delhi.stepbrand@gmail.com,SMTP_FROM=delhi.stepbrand@gmail.com" \
+  --set-env-vars "FIREBASE_PROJECT_ID=gen-lang-client-0531953026,ALLOWED_STREAM_HOSTS=commondatastorage.googleapis.com,test-streams.mux.dev,ALLOWED_ORIGINS=https://makemytv.app,https://gen-lang-client-0531953026.web.app,PROXY_PUBLIC_BASE_URL=https://makemytv.app,PUBLIC_APP_URL=https://makemytv.app,APP_RESET_URL=https://makemytv.app/admin/forgot-password/,ADMIN_EMAIL=delhi.stepbrand@gmail.com,SMTP_HOST=smtp.gmail.com,SMTP_PORT=587,SMTP_SECURE=false,SMTP_USER=delhi.stepbrand@gmail.com,SMTP_FROM=delhi.stepbrand@gmail.com" \
   --set-secrets "STREAM_PROXY_SECRET=STREAM_PROXY_SECRET:latest,RESET_TOKEN_SECRET=RESET_TOKEN_SECRET:latest,SMTP_PASS=SMTP_PASS:latest"
 ```
 

@@ -101,7 +101,10 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        showBanner(data.error || data.message || "Could not process request. Please try again later.", true);
+        const msg = res.status === 401
+          ? "The server returned 401 Unauthorized. Make sure authBaseUrl points to your deployed stream-proxy server with public access enabled (not an unrelated site or protected preview URL)."
+          : (data.error || data.message || "Could not process request. Please try again later.");
+        showBanner(msg, true);
         return;
       }
       showBanner(data.message || "If this admin email is registered, a reset link has been sent. Please check your inbox.", false);

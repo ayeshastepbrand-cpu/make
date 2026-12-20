@@ -346,7 +346,11 @@ class PasswordAuthClient(
             } else {
                 val retryAfter = response.header("Retry-After")?.toIntOrNull()?.takeIf { it > 0 }
                 val message = json.optString("error").takeIf { it.isNotBlank() }
-                    ?: "Request failed (${response.code}). Please try again."
+                    ?: if (response.code == 401) {
+                        "The server at $root returned 401 Unauthorized. Check that AUTH_BASE_URL points to your deployed stream-proxy server (with public HTTPS access enabled). You can also go back to the Welcome screen and sign in directly with Google / Gmail (delhi.stepbrand@gmail.com) without a PIN."
+                    } else {
+                        "Request failed (${response.code}). Please try again."
+                    }
                 PasswordAuthResult.Error(
                     PasswordAuthFailure(message = message, retryAfterSec = retryAfter)
                 )
