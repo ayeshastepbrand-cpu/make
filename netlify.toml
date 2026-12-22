@@ -1,0 +1,178 @@
+[build]
+  publish = "pwa"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["stream-proxy/user-otp.mjs", "stream-proxy/admin-otp.mjs", "stream-proxy/admin-reset.mjs", "stream-proxy/mailer.mjs", "stream-proxy/password-auth.mjs"]
+
+# User Email OTP API routed to Netlify Function (stateless HMAC-SHA256, strictly role: "user")
+[[redirects]]
+  from = "/api/auth/otp/request"
+  to = "/.netlify/functions/user-otp?action=request"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/auth/otp/request/"
+  to = "/.netlify/functions/user-otp?action=request"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/auth/otp/verify"
+  to = "/.netlify/functions/user-otp?action=verify"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/auth/otp/verify/"
+  to = "/.netlify/functions/user-otp?action=verify"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/auth/otp/me"
+  to = "/.netlify/functions/user-otp?action=me"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/auth/otp/me/"
+  to = "/.netlify/functions/user-otp?action=me"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/auth/otp/logout"
+  to = "/.netlify/functions/user-otp?action=logout"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/auth/otp/logout/"
+  to = "/.netlify/functions/user-otp?action=logout"
+  status = 200
+  force = true
+
+# Admin Email OTP API routed to Netlify Function (stateless HMAC-SHA256, works on Netlify with no extra server)
+[[redirects]]
+  from = "/api/admin/otp/request"
+  to = "/.netlify/functions/admin-otp?action=request"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/otp/request/"
+  to = "/.netlify/functions/admin-otp?action=request"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/otp/verify"
+  to = "/.netlify/functions/admin-otp?action=verify"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/otp/verify/"
+  to = "/.netlify/functions/admin-otp?action=verify"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/otp/me"
+  to = "/.netlify/functions/admin-otp?action=me"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/otp/me/"
+  to = "/.netlify/functions/admin-otp?action=me"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/otp/logout"
+  to = "/.netlify/functions/admin-otp?action=logout"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/otp/logout/"
+  to = "/.netlify/functions/admin-otp?action=logout"
+  status = 200
+  force = true
+
+# Admin Forgot Password API routed to Netlify Function (legacy route kept active)
+[[redirects]]
+  from = "/api/admin/forgot-password"
+  to = "/.netlify/functions/admin-forgot-password"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/forgot-password/"
+  to = "/.netlify/functions/admin-forgot-password"
+  status = 200
+  force = true
+
+# Optional: once stream-proxy is deployed to Cloud Run, uncomment below (replacing URL) to proxy
+# all /api/* routes (including persistent PIN login, reset-password, and masked video streaming):
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://YOUR-CLOUD-RUN-SERVICE.a.run.app/api/:splat"
+#   status = 200
+#   force = true
+
+# Clean admin routes without trailing slash
+[[redirects]]
+  from = "/admin"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/login"
+  to = "/admin/login/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/forgot-password"
+  to = "/admin/forgot-password/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/dashboard"
+  to = "/admin/dashboard/index.html"
+  status = 200
+
+# Deep-link PWA routes
+[[redirects]]
+  from = "/open"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/series/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/watch/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/reels/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/live"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/movies"
+  to = "/index.html"
+  status = 200

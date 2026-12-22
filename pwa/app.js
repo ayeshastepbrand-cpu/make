@@ -294,6 +294,13 @@
       const hls = new window.Hls({
         enableWorker: true,
         lowLatencyMode: true,
+        capLevelToPlayerSize: true,
+        abrEwmaDefaultEstimate: 500000,
+        abrBandWidthFactor: 0.7,
+        abrBandWidthUpFactor: 0.65,
+        maxBufferLength: 18,
+        maxMaxBufferLength: 30,
+        backBufferLength: 5,
         xhrSetup: (xhr) => {
           if (resolved.authHeader) {
             xhr.setRequestHeader("Authorization", resolved.authHeader);

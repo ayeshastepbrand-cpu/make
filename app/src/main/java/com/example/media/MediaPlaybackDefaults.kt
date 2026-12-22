@@ -31,20 +31,21 @@ import com.example.data.StreamQuality
  *   backed by a real-time [DefaultBandwidthMeter].
  * - Metered-network data-saving caps (720p / 2.5 Mbps when quality is AUTO on metered networks)
  *   and physical viewport capping so streams never download wasted pixels.
- * - Tuned buffer settings (15s min, 30s max, 2s startup buffer, 4s rebuffer) for smooth
- *   playback with minimal over-fetching.
+ * - Tuned buffer settings (15s min, 30s max, 1.5s startup buffer, 3s rebuffer) for snappy
+ *   startup and smooth playback with minimal over-fetching.
  * - Prefers hardware-accelerated H.265 (HEVC) when supported on the device, with H.264 (AVC)
  *   priority on older devices and automatic decoder fallback.
  */
 object MediaPlaybackDefaults {
-    const val MIN_BUFFER_MS = 15_000
-    const val MAX_BUFFER_MS = 30_000
-    const val BUFFER_FOR_PLAYBACK_MS = 2_000
-    const val BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS = 4_000
+    const val MIN_BUFFER_MS = 10_000
+    const val MAX_BUFFER_MS = 28_000
+    const val BUFFER_FOR_PLAYBACK_MS = 450
+    const val BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS = 1_200
+    const val BACK_BUFFER_MS = 4_000
 
     const val METERED_AUTO_MAX_WIDTH = 1280
     const val METERED_AUTO_MAX_HEIGHT = 720
-    const val METERED_AUTO_MAX_BITRATE = 2_500_000
+    const val METERED_AUTO_MAX_BITRATE = 1_800_000
 
     private val hevcHardwareSupported: Boolean by lazy {
         detectHardwareDecoder(MimeTypes.VIDEO_H265)
@@ -74,6 +75,7 @@ object MediaPlaybackDefaults {
                 BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
             )
             .setPrioritizeTimeOverSizeThresholds(true)
+            .setBackBuffer(BACK_BUFFER_MS, false)
             .build()
 
     @OptIn(UnstableApi::class)
@@ -84,7 +86,13 @@ object MediaPlaybackDefaults {
     ): ExoPlayer {
         val appContext = context.applicationContext
         val bandwidthMeter = DefaultBandwidthMeter.getSingletonInstance(appContext)
-        val adaptiveTrackSelectionFactory = AdaptiveTrackSelection.Factory()
+        // Upgrade smoothly, downgrade quickly on weak connections to prevent buffering stalls.
+        val adaptiveTrackSelectionFactory = AdaptiveTrackSelection.Factory(
+            /* minDurationForQualityIncreaseMs = */ 10_000,
+            /* maxDurationForQualityDecreaseMs = */ 4_000,
+            /* minDurationToRetainAfterDiscardMs = */ 8_000,
+            /* bandwidthFraction = */ 0.70f,
+        )
         val trackSelector = DefaultTrackSelector(appContext, adaptiveTrackSelectionFactory).apply {
             parameters = buildUponParameters()
                 .setPreferredVideoMimeTypes(*preferredVideoMimeTypes())

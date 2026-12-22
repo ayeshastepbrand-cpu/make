@@ -88,12 +88,19 @@ function parseFromHeader(rawFrom, fallbackEmail) {
 }
 
 export function loadSmtpConfigFromEnv(env = process.env) {
-  const host = typeof env.SMTP_HOST === "string" ? env.SMTP_HOST.trim() : "";
-  const port = Number.parseInt(String(env.SMTP_PORT || "587"), 10) || 587;
+  const rawHost = typeof env.SMTP_HOST === "string" ? env.SMTP_HOST.trim() : "";
+  const user = String(env.SMTP_USER || env.GMAIL_USER || "").trim().replace(/^["']|["']$/g, "");
+  const isGmailUser = /@(gmail|googlemail)\.com$/i.test(user);
+  // Auto-default to Gmail implicit TLS (465) when only a Gmail address + App Password are supplied.
+  const host = rawHost || (isGmailUser ? "smtp.gmail.com" : "");
+  const isGmailHost = /(^|\.)(gmail|googlemail)\.com$/i.test(host);
+  const defaultPort = isGmailHost && !rawHost ? 465 : 587;
+  const port = Number.parseInt(String(env.SMTP_PORT || defaultPort), 10) || defaultPort;
   const rawSecure = typeof env.SMTP_SECURE === "string" ? env.SMTP_SECURE.trim().toLowerCase() : "";
   const secure = rawSecure === "true" ? true : rawSecure === "false" ? false : port === 465;
-  const user = typeof env.SMTP_USER === "string" ? env.SMTP_USER.trim() : "";
-  const pass = typeof env.SMTP_PASS === "string" ? env.SMTP_PASS : "";
+  const rawPass = String(env.SMTP_PASS || env.GMAIL_APP_PASSWORD || "").trim();
+  // Google displays 16-character App Passwords grouped with spaces; remove spaces/quotes so AUTH LOGIN succeeds.
+  const pass = isGmailHost ? rawPass.replace(/^["']|["']$/g, "").replace(/\s+/g, "") : rawPass;
   const parsedFrom = parseFromHeader(env.SMTP_FROM, user);
   const configured = Boolean(host && user && pass && parsedFrom.address);
   return {
@@ -133,12 +140,19 @@ export async function sendSmtpMail(smtpConfig, { to, subject, text, timeoutMs = 
 
   const useImplicitTls = typeof smtpConfig.secure === "boolean" ? smtpConfig.secure : smtpConfig.port === 465;
   let socket = await new Promise((resolve, reject) => {
-    const onError = (err) => reject(err);
+    const onError = (err) => {
+      clearTimeout(connectTimer);
+      reject(err);
+    };
     const s = useImplicitTls
       ? tls.connect({ host: smtpConfig.host, port: smtpConfig.port, servername: smtpConfig.host })
       : net.createConnection({ host: smtpConfig.host, port: smtpConfig.port });
+    const connectTimer = setTimeout(() => {
+      s.destroy(new Error("SMTP connection timed out."));
+    }, timeoutMs);
     s.once("error", onError);
     s.once(useImplicitTls ? "secureConnect" : "connect", () => {
+      clearTimeout(connectTimer);
       s.off("error", onError);
       resolve(s);
     });
@@ -176,8 +190,12 @@ export async function sendSmtpMail(smtpConfig, { to, subject, text, timeoutMs = 
     await sendSmtpCommand(socket, `RCPT TO:<${safeTo}>`, [250, 251], timeoutMs);
     await sendSmtpCommand(socket, "DATA", [354], timeoutMs);
 
+    const fromDomain = safeFrom.split("@")[1] || "makemytv.app";
+    const messageId = `<${Date.now()}.${Math.random().toString(36).slice(2, 12)}@${fromDomain}>`;
     const encodedSubject = `=?UTF-8?B?${Buffer.from(safeSubject, "utf8").toString("base64")}?=`;
     const message = [
+      `Date: ${new Date().toUTCString()}`,
+      `Message-ID: ${messageId}`,
       `From: ${safeFromHeader}`,
       `To: <${safeTo}>`,
       `Subject: ${encodedSubject}`,

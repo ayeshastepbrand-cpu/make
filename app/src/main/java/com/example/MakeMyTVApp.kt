@@ -7,7 +7,9 @@ import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import coil.request.CachePolicy
+import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 
 /**
  * Custom Application configuring Coil's global ImageLoader for snappy native performance
@@ -23,6 +25,9 @@ class MakeMyTVApp : Application(), ImageLoaderFactory {
         return ImageLoader.Builder(this)
             .okHttpClient {
                 OkHttpClient.Builder()
+                    .connectTimeout(8, TimeUnit.SECONDS)
+                    .readTimeout(15, TimeUnit.SECONDS)
+                    .connectionPool(ConnectionPool(8, 2, TimeUnit.MINUTES))
                     .addInterceptor { chain ->
                         val request = chain.request().newBuilder()
                             .header("Accept", "image/avif,image/webp,image/*,*/*;q=0.8")

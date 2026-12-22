@@ -1,11 +1,10 @@
-const CACHE_NAME = "makemytv-pwa-v4";
+const CACHE_NAME = "makemytv-pwa-v6";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./app.html",
   "./styles.css",
   "./app.js",
-  "./config.js",
   "./manifest.webmanifest",
   "./assets/logo.jpg",
   "./assets/ishq_express.jpg",
@@ -37,9 +36,16 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Never cache cross-origin video streams, playlists, admin auth pages, or external API calls
+  // Never cache cross-origin video streams, playlists, admin auth pages, runtime config, or API calls
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/admin/")) return;
+  if (
+    url.pathname === "/config.js" ||
+    url.pathname === "/admin" ||
+    url.pathname.startsWith("/admin/") ||
+    url.pathname.startsWith("/api/")
+  ) {
+    return;
+  }
   if (/\.(m3u8|ts|mp4|m4s|mpd|webm)(\?|$)/i.test(url.pathname)) return;
 
   if (req.mode === "navigate") {

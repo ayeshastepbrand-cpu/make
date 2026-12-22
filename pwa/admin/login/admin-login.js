@@ -3,34 +3,29 @@
 
   const cfg = window.MAKEMYTV_CONFIG || {};
   const rawBase = typeof cfg.authBaseUrl === "string" ? cfg.authBaseUrl.trim().replace(/\/+$/, "") : "";
-  const isConfigured = rawBase.length > 0 && /^https?:\/\//i.test(rawBase);
+  const hasValidAbsolute = rawBase.length > 0 && /^https?:\/\//i.test(rawBase);
+  const isSameOrigin = hasValidAbsolute && rawBase.toLowerCase() === window.location.origin.toLowerCase();
+  const apiBase = (!hasValidAbsolute || isSameOrigin) ? "" : rawBase;
+  const targetOriginLabel = apiBase || window.location.origin;
+
   const authorizedEmail = (typeof cfg.adminEmail === "string" && cfg.adminEmail.trim())
     ? cfg.adminEmail.trim()
     : "delhi.stepbrand@gmail.com";
+  const TOKEN_KEY = "makemytv_admin_token";
 
   const authorizedEmailEl = document.getElementById("authorized-admin-email");
-  const configNoticeEl = document.getElementById("admin-config-notice");
   const errorBannerEl = document.getElementById("admin-error-banner");
-  const formEl = document.getElementById("admin-login-form");
+  const form = document.getElementById("admin-login-form");
   const emailInput = document.getElementById("admin-email-input");
   const pinInput = document.getElementById("admin-pin-input");
-  const togglePinBtn = document.getElementById("admin-toggle-pin");
-  const submitBtn = document.getElementById("admin-submit-btn");
-  const sessionView = document.getElementById("admin-session-view");
-  const sessionNameEl = document.getElementById("admin-session-name");
-  const sessionEmailEl = document.getElementById("admin-session-email");
-  const logoutBtn = document.getElementById("admin-logout-btn");
-
-  let sessionToken = null;
-  let csrfToken = null;
+  const submitBtn = document.getElementById("admin-login-btn");
 
   if (authorizedEmailEl) authorizedEmailEl.textContent = authorizedEmail;
   if (emailInput && !emailInput.value) emailInput.value = authorizedEmail;
-  if (configNoticeEl) configNoticeEl.classList.toggle("hidden", isConfigured);
 
   function showError(message) {
     if (!errorBannerEl) return;
-    errorBannerEl.textContent = message;
+    errorBannerEl.textContent = String(message || "");
     errorBannerEl.classList.remove("hidden");
   }
 
@@ -40,145 +35,81 @@
     errorBannerEl.classList.add("hidden");
   }
 
-  function showSession(user) {
-    formEl.classList.add("hidden");
-    sessionView.classList.remove("hidden");
-    sessionNameEl.textContent = user.displayName || "Admin";
-    sessionEmailEl.textContent = user.email || authorizedEmail;
-  }
-
-  function showForm() {
-    sessionView.classList.add("hidden");
-    formEl.classList.remove("hidden");
-  }
-
-  function filterDigits(val) {
-    return String(val || "").replace(/\D/g, "").slice(0, 8);
-  }
-
-  async function ensureCsrf() {
-    const res = await fetch(`${rawBase}/api/auth/csrf`, {
-      method: "GET",
-      credentials: "include",
-      headers: { Accept: "application/json" }
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.csrfToken) {
-      throw new Error(data.error || "Could not initialize secure login session.");
-    }
-    csrfToken = data.csrfToken;
-    return csrfToken;
-  }
-
-  pinInput.addEventListener("input", () => {
-    const cleaned = filterDigits(pinInput.value);
-    if (pinInput.value !== cleaned) pinInput.value = cleaned;
-  });
-
-  togglePinBtn.addEventListener("click", () => {
-    const reveal = pinInput.type === "password";
-    pinInput.type = reveal ? "text" : "password";
-    togglePinBtn.textContent = reveal ? "Hide" : "Show";
-    togglePinBtn.setAttribute("aria-pressed", reveal ? "true" : "false");
-    togglePinBtn.setAttribute("aria-label", reveal ? "Hide PIN" : "Show PIN");
-  });
-
-  const TOKEN_KEY = "makemytv_admin_token";
-  const ALLOWED_ADMIN_EMAILS = new Set([
-    authorizedEmail.toLowerCase(),
-    "delhi.stepbrand@gmail.com",
-    "ayesha.stepbrand@gmail.com"
-  ]);
-
   const reason = new URLSearchParams(window.location.search || "").get("reason");
   if (reason === "unauthorized") {
     showError(`Access restricted to authorized Admin accounts (${authorizedEmail}).`);
   } else if (reason === "expired") {
-    showError("Your admin session expired. Please sign in again.");
+    showError("Your admin session expired. Sign in again to continue.");
   }
 
-  formEl.addEventListener("submit", async (event) => {
+  if (pinInput) {
+    pinInput.addEventListener("input", () => {
+      const digits = pinInput.value.replace(/\D/g, "").slice(0, 8);
+      if (pinInput.value !== digits) pinInput.value = digits;
+    });
+  }
+
+  async function fetchCsrfToken() {
+    const res = await fetch(`${apiBase}/api/auth/csrf`, {
+      method: "GET",
+      credentials: "include",
+      headers: { Accept: "application/json" },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.csrfToken) {
+      throw new Error(data.error || "Could not obtain security token from server.");
+    }
+    return data.csrfToken;
+  }
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearError();
 
-    if (!isConfigured) {
-      showError("Set authBaseUrl in pwa/config.js to your deployed stream-proxy URL first.");
-      return;
-    }
-
     const email = (emailInput.value || "").trim().toLowerCase();
-    const pin = filterDigits(pinInput.value);
+    const password = (pinInput.value || "").replace(/\D/g, "");
     if (!email || !email.includes("@")) {
       showError("Enter a valid admin email address.");
       return;
     }
-    if (!/^\d{6,8}$/.test(pin)) {
+    if (!/^\d{6,8}$/.test(password)) {
       showError("Enter your 6 to 8 digit numeric PIN.");
       return;
     }
 
-    submitBtn.disabled = true;
     const prevLabel = submitBtn.textContent;
+    submitBtn.disabled = true;
     submitBtn.textContent = "Signing in…";
 
     try {
-      const token = csrfToken || await ensureCsrf();
-      const res = await fetch(`${rawBase}/api/auth/login`, {
+      const csrfToken = await fetchCsrfToken();
+      const res = await fetch(`${apiBase}/api/auth/login`, {
         method: "POST",
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          "X-CSRF-Token": token
+          Accept: "application/json",
+          "X-CSRF-Token": csrfToken,
         },
-        body: JSON.stringify({ email, password: pin })
+        body: JSON.stringify({ email, password }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (res.status === 403) csrfToken = null;
-        showError(data.error || "Sign in failed. Verify your email and 6–8 digit PIN.");
+      if (!res.ok || !data.token) {
+        if (res.status === 404) {
+          showError(`Login server (/api/auth/login) is not deployed on ${targetOriginLabel} yet. Use Google Sign-In on the Android app or deploy stream-proxy.`);
+          return;
+        }
+        showError(data.error || "Invalid email or PIN. Please try again.");
         return;
       }
-      const userEmail = String((data.user && data.user.email) || email).trim().toLowerCase();
-      if (!ALLOWED_ADMIN_EMAILS.has(userEmail)) {
-        showError(`This account (${userEmail}) is not authorized for Control Center access.`);
-        return;
-      }
-      sessionToken = data.token || null;
-      if (sessionToken) {
-        sessionStorage.setItem(TOKEN_KEY, sessionToken);
-      }
+      sessionStorage.setItem(TOKEN_KEY, data.token);
       pinInput.value = "";
-      showSession(data.user || { email: userEmail });
-      // Navigate directly to the protected Admin Dashboard route after verified sign-in.
       window.location.replace("/admin/dashboard/");
-    } catch (err) {
-      showError(err && err.message ? err.message : "Network error. Please try again.");
+    } catch {
+      showError(`Could not connect to ${targetOriginLabel}/api/auth/login. Deploy stream-proxy for web PIN login, or use Direct Admin Google Sign-In on Android.`);
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = prevLabel;
-    }
-  });
-
-  logoutBtn.addEventListener("click", async () => {
-    const tokenToRevoke = sessionToken || sessionStorage.getItem(TOKEN_KEY);
-    sessionToken = null;
-    sessionStorage.removeItem(TOKEN_KEY);
-    showForm();
-    if (!isConfigured) return;
-    try {
-      const csrf = csrfToken || await ensureCsrf();
-      await fetch(`${rawBase}/api/auth/logout`, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRF-Token": csrf,
-          ...(tokenToRevoke ? { Authorization: `Bearer ${tokenToRevoke}` } : {})
-        },
-        body: JSON.stringify({})
-      });
-    } catch {
-      // Best-effort server logout
     }
   });
 })();

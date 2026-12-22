@@ -243,7 +243,7 @@ class VibeViewModel(
 
     init {
         viewModelScope.launch {
-            performProfileSync(announceWelcome = signInHint?.isInteractive == true)
+            performProfileSync(announceWelcome = false)
             dramaRepository.ensureWallet()
             if (isBootstrap) {
                 repository.ensureBootstrapAdminRole()
@@ -311,7 +311,7 @@ class VibeViewModel(
         profileResult
             .onSuccess { outcome ->
                 succeeded = true
-                if (announceWelcome || outcome.isNewAccount) {
+                if (announceWelcome) {
                     val name = outcome.profile.displayName.ifBlank { initialProfile.displayName }
                     val message = if (outcome.isNewAccount) {
                         "Welcome, $name! Your account is ready."
@@ -323,7 +323,9 @@ class VibeViewModel(
             }
             .onFailure {
                 _profileSyncError.value = "Could not sync your account profile. Check your connection."
-                emitMessage("Signed in, but couldn't sync your profile yet.")
+                if (announceWelcome) {
+                    emitMessage("Signed in, but couldn't sync your profile yet.")
+                }
             }
         return succeeded
     }
@@ -797,11 +799,6 @@ class VibeViewModel(
         val params = buildMap {
             if (item.id.isNotBlank()) put("watch", item.id)
             if (item.title.isNotBlank()) put("title", item.title.take(80))
-            val stream = item.streamUrl.trim()
-            val isSample = item.id.startsWith("sample_")
-            if (item.published && !isSample && UrlSecurity.isSyntacticallySafeHttpUrl(stream, maxLen = 1000)) {
-                put("stream", stream)
-            }
         }
         val smartUrl = buildSmartShareUrl(cfg.promoUrl, params)
         return "Watch \"${item.title}\" on ${cfg.channelName}!\nOpen on Android or iPhone: $smartUrl"

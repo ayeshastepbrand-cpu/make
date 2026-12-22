@@ -326,11 +326,17 @@ fun LibraryScreen(
                                     modifier = Modifier.size(28.dp),
                                 )
                                 if (!photoUrl.isNullOrBlank()) {
-                                    AsyncImage(
-                                        model = ImageRequest.Builder(LocalContext.current)
+                                    val avatarContext = LocalContext.current
+                                    val avatarRequest = remember(avatarContext, photoUrl) {
+                                        ImageRequest.Builder(avatarContext)
                                             .data(photoUrl)
-                                            .crossfade(true)
-                                            .build(),
+                                            .size(168)
+                                            .precision(coil.size.Precision.INEXACT)
+                                            .crossfade(false)
+                                            .build()
+                                    }
+                                    AsyncImage(
+                                        model = avatarRequest,
                                         contentDescription = displayName ?: "Profile picture",
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier

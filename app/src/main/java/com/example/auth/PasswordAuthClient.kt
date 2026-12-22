@@ -24,6 +24,14 @@ data class PasswordSession(
     val email: String,
     val token: String,
     val expiresInSec: Int,
+    val role: String = "user",
+    val authMethod: String = "password",
+)
+
+data class AdminOtpChallenge(
+    val challenge: String,
+    val expiresInSec: Int,
+    val message: String,
 )
 
 data class PasswordPolicyResult(
@@ -105,8 +113,13 @@ class PasswordAuthClient(
             .build()
     }
 
-    val baseUrl: String? = sanitizeBaseUrl(rawBaseUrl)
+    val baseUrl: String? = sanitizeBaseUrl(rawBaseUrl) ?: DEFAULT_AUTH_BASE_URL
     val isConfigured: Boolean get() = baseUrl != null
+
+    companion object {
+        // Public frontend/serverless origin used when AUTH_BASE_URL is not overridden in AI Studio Secrets.
+        private const val DEFAULT_AUTH_BASE_URL = "https://makemytvapp.netlify.app"
+    }
 
     @Volatile
     private var cachedCsrfToken: String? = null
@@ -246,12 +259,16 @@ class PasswordAuthClient(
         val email = userObj.optString("email").takeIf { it.isNotBlank() } ?: return null
         val name = userObj.optString("displayName").takeIf { it.isNotBlank() } ?: email.substringBefore('@')
         val expiresIn = json.optInt("expiresInSec", 7200)
+        val role = userObj.optString("role").takeIf { it.isNotBlank() } ?: "user"
+        val authMethod = userObj.optString("authMethod").takeIf { it.isNotBlank() } ?: "password"
         return PasswordSession(
             uid = uid,
             displayName = name,
             email = email,
             token = token,
             expiresInSec = expiresIn,
+            role = role,
+            authMethod = authMethod,
         )
     }
 
@@ -345,11 +362,15 @@ class PasswordAuthClient(
                 PasswordAuthResult.Success(json)
             } else {
                 val retryAfter = response.header("Retry-After")?.toIntOrNull()?.takeIf { it > 0 }
-                val message = json.optString("error").takeIf { it.isNotBlank() }
-                    ?: if (response.code == 401) {
-                        "The server at $root returned 401 Unauthorized. Check that AUTH_BASE_URL points to your deployed stream-proxy server (with public HTTPS access enabled). You can also go back to the Welcome screen and sign in directly with Google / Gmail (delhi.stepbrand@gmail.com) without a PIN."
-                    } else {
-                        "Request failed (${response.code}). Please try again."
+                val message = json.optString("error").takeIf { it.isNotBlank() && it != "Not found." }
+                    ?: when (response.code) {
+                        401 -> "The server at $root returned 401 Unauthorized. Check that AUTH_BASE_URL points to your deployed OTP backend URL with public access enabled."
+                        404 -> if (path.contains("/otp/")) {
+                            "Email OTP backend ($path) is not deployed on $root yet (404). Push/deploy the latest files (netlify.toml and netlify/functions/) to Netlify, add SMTP_USER, SMTP_PASS (16-char Google App Password), and RESET_TOKEN_SECRET in Netlify Environment Variables, then redeploy."
+                        } else {
+                            "The route ($path) was not found (404) on $root. Redeploy the latest backend files and verify AUTH_BASE_URL in AI Studio Secrets."
+                        }
+                        else -> "Request failed (${response.code}). Please try again."
                     }
                 PasswordAuthResult.Error(
                     PasswordAuthFailure(message = message, retryAfterSec = retryAfter)
@@ -409,10 +430,162 @@ class PasswordAuthClient(
         }
     }
 
-    suspend fun logout(bearerToken: String) = withContext(Dispatchers.IO) {
+    suspend fun requestAdminOtp(email: String): PasswordAuthResult<AdminOtpChallenge> = withContext(Dispatchers.IO) {
+        try {
+            val payload = JSONObject()
+                .put("email", PasswordAuthValidator.normalizeEmail(email))
+            when (val res = postPublicJsonSync("/api/admin/otp/request", payload)) {
+                is PasswordAuthResult.Error -> res
+                is PasswordAuthResult.Success -> {
+                    val challenge = res.data.optString("challenge").takeIf { it.isNotBlank() }
+                        ?: return@withContext PasswordAuthResult.Error(
+                            PasswordAuthFailure("Unexpected OTP response from server.")
+                        )
+                    val expiresInSec = res.data.optInt("expiresInSec", 600)
+                    val message = res.data.optString("message").takeIf { it.isNotBlank() }
+                        ?: "If this email is authorized for Admin access, a 6-digit OTP has been sent."
+                    PasswordAuthResult.Success(AdminOtpChallenge(challenge, expiresInSec, message))
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: IOException) {
+            PasswordAuthResult.Error(
+                PasswordAuthFailure("Network error. Check your internet connection and server URL.")
+            )
+        } catch (e: Exception) {
+            PasswordAuthResult.Error(
+                PasswordAuthFailure(e.localizedMessage ?: "Could not send Email OTP right now.")
+            )
+        }
+    }
+
+    suspend fun verifyAdminOtp(
+        email: String,
+        otp: String,
+        challenge: String,
+    ): PasswordAuthResult<PasswordSession> = withContext(Dispatchers.IO) {
+        try {
+            val payload = JSONObject()
+                .put("email", PasswordAuthValidator.normalizeEmail(email))
+                .put("otp", otp.trim())
+                .put("challenge", challenge.trim())
+            when (val res = postPublicJsonSync("/api/admin/otp/verify", payload)) {
+                is PasswordAuthResult.Error -> res
+                is PasswordAuthResult.Success -> {
+                    val session = parseSession(res.data)
+                    if (session != null) {
+                        PasswordAuthResult.Success(session)
+                    } else {
+                        PasswordAuthResult.Error(
+                            PasswordAuthFailure("Unexpected response while verifying OTP.")
+                        )
+                    }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: IOException) {
+            PasswordAuthResult.Error(
+                PasswordAuthFailure("Network error. Check your internet connection and server URL.")
+            )
+        } catch (e: Exception) {
+            PasswordAuthResult.Error(
+                PasswordAuthFailure(e.localizedMessage ?: "Could not verify OTP right now.")
+            )
+        }
+    }
+
+    suspend fun requestUserOtp(email: String): PasswordAuthResult<AdminOtpChallenge> = withContext(Dispatchers.IO) {
+        try {
+            val payload = JSONObject()
+                .put("email", PasswordAuthValidator.normalizeEmail(email))
+            when (val res = postPublicJsonSync("/api/auth/otp/request", payload)) {
+                is PasswordAuthResult.Error -> res
+                is PasswordAuthResult.Success -> {
+                    val challenge = res.data.optString("challenge").takeIf { it.isNotBlank() }
+                        ?: return@withContext PasswordAuthResult.Error(
+                            PasswordAuthFailure("Unexpected OTP response from server.")
+                        )
+                    val expiresInSec = res.data.optInt("expiresInSec", 600)
+                    val message = res.data.optString("message").takeIf { it.isNotBlank() }
+                        ?: "A 6-digit OTP code has been sent to your email."
+                    PasswordAuthResult.Success(AdminOtpChallenge(challenge, expiresInSec, message))
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: IOException) {
+            PasswordAuthResult.Error(
+                PasswordAuthFailure("Network error. Check your internet connection and server URL.")
+            )
+        } catch (e: Exception) {
+            PasswordAuthResult.Error(
+                PasswordAuthFailure(e.localizedMessage ?: "Could not send Email OTP right now.")
+            )
+        }
+    }
+
+    suspend fun verifyUserOtp(
+        email: String,
+        otp: String,
+        challenge: String,
+    ): PasswordAuthResult<PasswordSession> = withContext(Dispatchers.IO) {
+        try {
+            val payload = JSONObject()
+                .put("email", PasswordAuthValidator.normalizeEmail(email))
+                .put("otp", otp.trim())
+                .put("challenge", challenge.trim())
+            when (val res = postPublicJsonSync("/api/auth/otp/verify", payload)) {
+                is PasswordAuthResult.Error -> res
+                is PasswordAuthResult.Success -> {
+                    val session = parseSession(res.data)
+                    if (session != null) {
+                        PasswordAuthResult.Success(session)
+                    } else {
+                        PasswordAuthResult.Error(
+                            PasswordAuthFailure("Unexpected response while verifying OTP.")
+                        )
+                    }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: IOException) {
+            PasswordAuthResult.Error(
+                PasswordAuthFailure("Network error. Check your internet connection and server URL.")
+            )
+        } catch (e: Exception) {
+            PasswordAuthResult.Error(
+                PasswordAuthFailure(e.localizedMessage ?: "Could not verify OTP right now.")
+            )
+        }
+    }
+
+    suspend fun logout(
+        bearerToken: String,
+        isOtpAdminSession: Boolean = false,
+        isUserOtpSession: Boolean = false,
+    ) = withContext(Dispatchers.IO) {
         try {
             if (isConfigured && bearerToken.isNotBlank()) {
-                postJsonWithCsrfSync("/api/auth/logout", JSONObject(), bearerToken = bearerToken)
+                val otpLogoutPath = when {
+                    isOtpAdminSession -> "/api/admin/otp/logout"
+                    isUserOtpSession -> "/api/auth/otp/logout"
+                    else -> null
+                }
+                if (otpLogoutPath != null) {
+                    val root = baseUrl ?: return@withContext
+                    val request = Request.Builder()
+                        .url("$root$otpLogoutPath")
+                        .post("{}".toRequestBody(jsonMediaType))
+                        .header("Content-Type", "application/json")
+                        .header("Authorization", "Bearer $bearerToken")
+                        .build()
+                    client.newCall(request).execute().close()
+                } else {
+                    postJsonWithCsrfSync("/api/auth/logout", JSONObject(), bearerToken = bearerToken)
+                }
             }
         } catch (e: CancellationException) {
             throw e

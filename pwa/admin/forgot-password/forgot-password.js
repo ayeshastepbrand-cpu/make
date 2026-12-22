@@ -3,7 +3,10 @@
 
   const cfg = window.MAKEMYTV_CONFIG || {};
   const rawBase = typeof cfg.authBaseUrl === "string" ? cfg.authBaseUrl.trim().replace(/\/+$/, "") : "";
-  const apiBase = (rawBase && /^https?:\/\//i.test(rawBase)) ? rawBase : "";
+  const hasValidAbsolute = rawBase.length > 0 && /^https?:\/\//i.test(rawBase);
+  const isSameOrigin = hasValidAbsolute && rawBase.toLowerCase() === window.location.origin.toLowerCase();
+  const apiBase = (!hasValidAbsolute || isSameOrigin) ? "" : rawBase;
+  const targetOriginLabel = apiBase || window.location.origin;
 
   const subtitleEl = document.getElementById("forgot-subtitle");
   const statusBannerEl = document.getElementById("forgot-status-banner");
@@ -101,15 +104,18 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const msg = res.status === 401
-          ? "The server returned 401 Unauthorized. Make sure authBaseUrl points to your deployed stream-proxy server with public access enabled (not an unrelated site or protected preview URL)."
-          : (data.error || data.message || "Could not process request. Please try again later.");
+        let msg = data.error || data.message || "Could not process request. Please try again later.";
+        if (res.status === 401) {
+          msg = `The server at ${targetOriginLabel} returned 401 Unauthorized. Make sure authBaseUrl points to your deployed stream-proxy server with public access enabled.`;
+        } else if (res.status === 404) {
+          msg = `The password reset route (/api/admin/forgot-password) was not found (404) on ${targetOriginLabel}. Redeploy this repo (with netlify.toml and netlify/functions) to Netlify, or deploy stream-proxy and update authBaseUrl in pwa/config.js.`;
+        }
         showBanner(msg, true);
         return;
       }
       showBanner(data.message || "If this admin email is registered, a reset link has been sent. Please check your inbox.", false);
     } catch {
-      showBanner("Could not connect to the backend server. Check authBaseUrl in pwa/config.js.", true);
+      showBanner(`Could not connect to ${targetOriginLabel}/api/admin/forgot-password. Make sure the latest site/backend is deployed, check authBaseUrl in pwa/config.js, and hard-refresh (Ctrl+Shift+R).`, true);
     } finally {
       forgotSubmitBtn.disabled = false;
       forgotSubmitBtn.textContent = prevLabel;
@@ -152,7 +158,7 @@
       resetForm.classList.add("hidden");
       showBanner(data.message || "Your new PIN has been saved. You can sign in now.", false);
     } catch {
-      showBanner("Could not connect to the backend server. Please try again later.", true);
+      showBanner(`Could not connect to ${targetOriginLabel}/api/admin/reset-password. Deploy stream-proxy (persistent Node host) and set authBaseUrl in pwa/config.js to save a new PIN.`, true);
     } finally {
       resetSubmitBtn.disabled = false;
       resetSubmitBtn.textContent = prevLabel;

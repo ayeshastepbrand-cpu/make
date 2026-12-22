@@ -186,6 +186,7 @@ private fun AppRoot(
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
     var pendingOAuthHint by remember { mutableStateOf<OAuthProfileHint?>(null) }
     var passwordSession by remember { mutableStateOf<PasswordSession?>(null) }
+    var isGuestMode by rememberSaveable { mutableStateOf(false) }
     val user = currentUser
 
     if (user != null && user.uid.isNotBlank()) {
@@ -211,22 +212,59 @@ private fun AppRoot(
             session = activeSession,
             onSignOut = {
                 val tokenToRevoke = activeSession.token
+                val isOtpAdmin = activeSession.authMethod == "email_otp"
+                val isUserOtp = activeSession.authMethod == "user_email_otp"
                 passwordSession = null
-                scope.launch { passwordAuthClient.logout(tokenToRevoke) }
+                scope.launch {
+                    passwordAuthClient.logout(
+                        tokenToRevoke,
+                        isOtpAdminSession = isOtpAdmin,
+                        isUserOtpSession = isUserOtp,
+                    )
+                }
             },
             onSwitchToGoogle = {
                 val tokenToRevoke = activeSession.token
+                val isOtpAdmin = activeSession.authMethod == "email_otp"
+                val isUserOtp = activeSession.authMethod == "user_email_otp"
                 passwordSession = null
-                scope.launch { passwordAuthClient.logout(tokenToRevoke) }
+                scope.launch {
+                    passwordAuthClient.logout(
+                        tokenToRevoke,
+                        isOtpAdminSession = isOtpAdmin,
+                        isUserOtpSession = isUserOtp,
+                    )
+                }
             },
+        )
+    } else if (isGuestMode) {
+        val guestSession = remember {
+            PasswordSession(
+                uid = "guest_viewer",
+                displayName = "Viewer",
+                email = "Guest Mode",
+                token = "",
+                expiresInSec = 0,
+                role = "guest",
+                authMethod = "guest",
+            )
+        }
+        PasswordAccountShell(
+            session = guestSession,
+            onSignOut = { isGuestMode = false },
+            onSwitchToGoogle = { isGuestMode = false },
         )
     } else {
         AuthScreen(
             passwordAuthClient = passwordAuthClient,
             onProfileHintReady = { pendingOAuthHint = it },
             onClearProfileHint = { pendingOAuthHint = null },
-            onPasswordAuthSuccess = { session -> passwordSession = session },
-            onAuthSuccess = {},
+            onPasswordAuthSuccess = { session ->
+                isGuestMode = false
+                passwordSession = session
+            },
+            onContinueAsGuest = { isGuestMode = true },
+            onAuthSuccess = { isGuestMode = false },
         )
     }
 }
@@ -244,7 +282,10 @@ private fun VibeMainShell(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
+    // Lazily created only on sign-out so frame-1 Home startup skips Play Services binder setup.
+    var credentialManagerRef by remember(context) { mutableStateOf<CredentialManager?>(null) }
+    fun getCredentialManager(): CredentialManager =
+        credentialManagerRef ?: CredentialManager.create(context).also { credentialManagerRef = it }
     val snackbarHostState = remember { SnackbarHostState() }
 
     val viewModel: VibeViewModel = viewModel(
@@ -331,7 +372,9 @@ private fun VibeMainShell(
     val savedIds = remember(watchlist) {
         watchlist.flatMap { listOf(it.id, it.mediaId) }.filter { it.isNotBlank() }.toSet()
     }
-    val publishedItems = (publishedMediaState as? UiState.Success)?.data.orEmpty().filter { it.isSupportedMediaType }
+    val publishedItems = remember(publishedMediaState) {
+        (publishedMediaState as? UiState.Success)?.data.orEmpty().filter { it.isSupportedMediaType }
+    }
     val allSeries = remember(publishedSeries) {
         SampleDramaSeries.mergeWithPublished(publishedSeries, includeSamples = true)
     }
@@ -874,7 +917,7 @@ private fun VibeMainShell(
                                     onOpenAdvertise = { showAdvertiseSheet = true },
                                     onSignOut = {
                                         overlayStack.clear()
-                                        performSignOut(credentialManager, scope)
+                                        performSignOut(getCredentialManager(), scope)
                                     },
                                 )
                             }
@@ -891,12 +934,12 @@ private fun VibeMainShell(
             onSwitchToGoogleAdmin = {
                 showAdminGateDialog = false
                 overlayStack.clear()
-                performSignOut(credentialManager, scope)
+                performSignOut(getCredentialManager(), scope)
             },
             onOpenCustomUserIdPin = {
                 showAdminGateDialog = false
                 overlayStack.clear()
-                performSignOut(credentialManager, scope)
+                performSignOut(getCredentialManager(), scope)
             },
             onDismiss = { showAdminGateDialog = false },
         )

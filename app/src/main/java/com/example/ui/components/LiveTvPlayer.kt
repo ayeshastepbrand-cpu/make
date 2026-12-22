@@ -532,16 +532,6 @@ fun LiveTvPlayerViewport(
                         ) {
                             Text(stringResource(R.string.live_next_channel), color = Color.White)
                         }
-                    } else if (!currentProxyConfig.isActive) {
-                        OutlinedButton(
-                            onClick = { UrlSecurity.openExternalUrl(context, channel.sourcePageUrl ?: channel.streamUrl) },
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.4f)),
-                        ) {
-                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.action_open_browser), color = Color.White)
-                        }
                     }
                 }
             }
@@ -675,7 +665,7 @@ fun LiveTvPlayerViewport(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = UrlSecurity.platformCompatibilityLabel(channel.streamUrl),
+                        text = stringResource(R.string.live_branded_player_label),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.85f),
                         maxLines = 1,

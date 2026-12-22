@@ -96,7 +96,6 @@ import com.example.ui.components.PasswordAuthCard
 import com.example.ui.components.ShareBottomSheet
 import com.example.ui.components.ShareRequest
 import com.example.ui.components.SocialProofBadgeRow
-import com.example.ui.components.VerifiedTestimonialsSection
 import com.example.ui.components.VibeBrandMark
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -117,6 +116,7 @@ fun AuthScreen(
     onProfileHintReady: (OAuthProfileHint) -> Unit = {},
     onClearProfileHint: () -> Unit = {},
     onPasswordAuthSuccess: (PasswordSession) -> Unit = {},
+    onContinueAsGuest: () -> Unit = {},
     onAuthSuccess: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -249,20 +249,9 @@ fun AuthScreen(
         ) { currentStep ->
             when (currentStep) {
                 AuthStep.WELCOME -> WelcomeFrontPage(
-                    isGoogleLoading = isGoogleLoading,
-                    googleErrorMessage = googleErrorMessage,
-                    onContinueWithGoogle = ::launchGoogleAuth,
-                    onCreateAccountClick = {
+                    onWatchNowClick = {
                         clearAllErrors()
-                        isAdminLoginContext = false
-                        authMode = AuthMode.SIGN_UP
-                        step = AuthStep.ACCOUNT
-                    },
-                    onSignInClick = {
-                        clearAllErrors()
-                        isAdminLoginContext = false
-                        authMode = AuthMode.SIGN_IN
-                        step = AuthStep.ACCOUNT
+                        onContinueAsGuest()
                     },
                     onAdminLoginClick = {
                         clearAllErrors()
@@ -341,11 +330,7 @@ fun AuthScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WelcomeFrontPage(
-    isGoogleLoading: Boolean,
-    googleErrorMessage: String?,
-    onContinueWithGoogle: () -> Unit,
-    onCreateAccountClick: () -> Unit,
-    onSignInClick: () -> Unit,
+    onWatchNowClick: () -> Unit,
     onAdminLoginClick: () -> Unit,
     onShareApp: () -> Unit,
 ) {
@@ -365,8 +350,8 @@ private fun WelcomeFrontPage(
                     Brush.verticalGradient(
                         colorStops = arrayOf(
                             0.0f to MaterialTheme.colorScheme.background.copy(alpha = 0.25f),
-                            0.36f to MaterialTheme.colorScheme.background.copy(alpha = 0.32f),
-                            0.60f to MaterialTheme.colorScheme.background.copy(alpha = 0.90f),
+                            0.36f to MaterialTheme.colorScheme.background.copy(alpha = 0.34f),
+                            0.60f to MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
                             0.74f to MaterialTheme.colorScheme.background,
                             1.0f to MaterialTheme.colorScheme.background,
                         )
@@ -388,10 +373,10 @@ private fun WelcomeFrontPage(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .widthIn(max = 520.dp),
+                    .widthIn(max = 500.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    VibeBrandMark(size = 50.dp)
+                    VibeBrandMark(size = 48.dp)
                     Spacer(Modifier.width(12.dp))
                     Text(
                         text = stringResource(R.string.app_name),
@@ -401,23 +386,24 @@ private fun WelcomeFrontPage(
                     )
                 }
 
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(14.dp))
 
                 Text(
                     text = stringResource(R.string.auth_tagline),
                     style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
 
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    text = stringResource(R.string.auth_subtitle),
-                    style = MaterialTheme.typography.bodyLarge,
+                    text = stringResource(R.string.auth_guest_note),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(14.dp))
 
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -428,47 +414,10 @@ private fun WelcomeFrontPage(
                     AuthFeaturePill(Icons.Filled.Bolt, stringResource(R.string.auth_feature_direct))
                 }
 
-                Spacer(Modifier.height(14.dp))
-
-                SocialProofBadgeRow()
-
-                Spacer(Modifier.height(6.dp))
-
-                Text(
-                    text = stringResource(R.string.social_proof_trust_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                Spacer(Modifier.height(16.dp))
-
-                VerifiedTestimonialsSection(
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                    showHeading = true,
-                )
-
                 Spacer(Modifier.height(22.dp))
 
-                if (googleErrorMessage != null) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.16f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = googleErrorMessage,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(12.dp),
-                        )
-                    }
-                    Spacer(Modifier.height(10.dp))
-                }
-
                 Button(
-                    onClick = onContinueWithGoogle,
-                    enabled = !isGoogleLoading,
+                    onClick = onWatchNowClick,
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -477,109 +426,42 @@ private fun WelcomeFrontPage(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
-                        .testTag("welcome_google_sign_in_button"),
+                        .testTag("welcome_guest_button"),
                 ) {
-                    if (isGoogleLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.5.dp,
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Filled.AccountCircle,
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp),
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.auth_signup_google),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Filled.PlayCircle,
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = stringResource(R.string.auth_guest_start_button),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
                 }
+            }
+        }
 
-                Spacer(Modifier.height(8.dp))
-
-                Text(
-                    text = stringResource(R.string.auth_gmail_verified_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
+        Surface(
+            color = Color.Black.copy(alpha = 0.48f),
+            shape = CircleShape,
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            IconButton(
+                onClick = onAdminLoginClick,
+                modifier = Modifier.testTag("welcome_admin_login_button"),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.AdminPanelSettings,
+                    contentDescription = stringResource(R.string.cd_admin_panel),
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(20.dp),
                 )
-
-                Spacer(Modifier.height(12.dp))
-
-                OutlinedButton(
-                    onClick = onSignInClick,
-                    enabled = !isGoogleLoading,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                        .testTag("welcome_sign_in_button"),
-                ) {
-                    Text(
-                        text = stringResource(R.string.auth_use_userid_pin),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
-
-                Spacer(Modifier.height(4.dp))
-
-                TextButton(
-                    onClick = onCreateAccountClick,
-                    enabled = !isGoogleLoading,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .testTag("welcome_create_account_button"),
-                ) {
-                    Text(
-                        text = stringResource(R.string.auth_new_here_signup),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                }
-
-                Spacer(Modifier.height(6.dp))
-
-                Surface(
-                    onClick = onAdminLoginClick,
-                    enabled = !isGoogleLoading,
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .testTag("welcome_admin_login_button"),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.AdminPanelSettings,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.auth_admin_login_button),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
             }
         }
 
@@ -855,60 +737,64 @@ private fun AccountAuthPage(
 
                         Spacer(Modifier.height(18.dp))
 
-                        if (!isAdminLoginContext) {
-                            if (googleErrorMessage != null) {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.16f),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-                                    shape = MaterialTheme.shapes.small,
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Text(
-                                        text = googleErrorMessage,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.padding(12.dp),
-                                    )
-                                }
-                                Spacer(Modifier.height(10.dp))
-                            }
-
-                            Button(
-                                onClick = onContinueWithGoogle,
-                                enabled = !isLoading,
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(54.dp)
-                                    .testTag("google_sign_in_button"),
+                        if (googleErrorMessage != null) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.error.copy(alpha = 0.16f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+                                shape = MaterialTheme.shapes.small,
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
-                                if (isGoogleLoading) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(22.dp),
-                                        color = MaterialTheme.colorScheme.onPrimary,
-                                        strokeWidth = 2.5.dp,
-                                    )
-                                } else {
-                                    Icon(
-                                        imageVector = Icons.Filled.AccountCircle,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(22.dp),
-                                    )
-                                    Spacer(Modifier.width(10.dp))
-                                    Text(
-                                        text = stringResource(
-                                            if (isSignUp) R.string.auth_signup_google else R.string.auth_signin_google
-                                        ),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                }
+                                Text(
+                                    text = googleErrorMessage,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(12.dp),
+                                )
                             }
+                            Spacer(Modifier.height(10.dp))
+                        }
 
+                        Button(
+                            onClick = onContinueWithGoogle,
+                            enabled = !isLoading,
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp)
+                                .testTag(if (isAdminLoginContext) "admin_google_direct_button" else "google_sign_in_button"),
+                        ) {
+                            if (isGoogleLoading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(22.dp),
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    strokeWidth = 2.5.dp,
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Filled.AccountCircle,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text = stringResource(
+                                        when {
+                                            isAdminLoginContext -> R.string.auth_admin_google_direct_button
+                                            isSignUp -> R.string.auth_signup_google
+                                            else -> R.string.auth_signin_google
+                                        }
+                                    ),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+
+                        if (!isAdminLoginContext) {
                             Spacer(Modifier.height(10.dp))
 
                             Row(
@@ -932,7 +818,9 @@ private fun AccountAuthPage(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                        }
 
+                        if (!isAdminLoginContext) {
                             Spacer(Modifier.height(20.dp))
 
                             Row(
@@ -957,21 +845,21 @@ private fun AccountAuthPage(
                             }
 
                             Spacer(Modifier.height(16.dp))
-                        }
 
-                        PasswordAuthCard(
-                            isSignUp = isSignUp,
-                            isBackendConfigured = isBackendConfigured,
-                            isBusy = isPasswordLoading,
-                            serverError = passwordErrorMessage,
-                            serverFieldErrors = passwordFieldErrors,
-                            retryAfterSec = retryAfterSec,
-                            onSubmitRegister = onSubmitRegister,
-                            onSubmitSignIn = onSubmitPasswordSignIn,
-                            onClearError = onClearPasswordError,
-                            initialEmail = if (isAdminLoginContext) com.example.data.BOOTSTRAP_ADMIN_EMAIL else "",
-                            onForgotPasswordClick = onForgotPasswordClick,
-                        )
+                            PasswordAuthCard(
+                                isSignUp = isSignUp,
+                                isBackendConfigured = isBackendConfigured,
+                                isBusy = isPasswordLoading,
+                                serverError = passwordErrorMessage,
+                                serverFieldErrors = passwordFieldErrors,
+                                retryAfterSec = retryAfterSec,
+                                onSubmitRegister = onSubmitRegister,
+                                onSubmitSignIn = onSubmitPasswordSignIn,
+                                onClearError = onClearPasswordError,
+                                initialEmail = "",
+                                onForgotPasswordClick = onForgotPasswordClick,
+                            )
+                        }
 
                         if (!isAdminLoginContext) {
                             Spacer(Modifier.height(10.dp))

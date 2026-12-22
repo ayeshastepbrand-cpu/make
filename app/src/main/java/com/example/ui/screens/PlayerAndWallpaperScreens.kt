@@ -441,18 +441,6 @@ fun PlayerScreen(
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.action_retry))
                         }
-                        if (!currentProxyConfig.isActive) {
-                            OutlinedButton(
-                                onClick = {
-                                    UrlSecurity.openExternalUrl(context, item.sourcePageUrl ?: item.streamUrl)
-                                },
-                                modifier = Modifier.testTag("player_open_browser_button"),
-                            ) {
-                                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.action_open_browser), color = Color.White)
-                            }
-                        }
                     }
                 }
             }
@@ -588,7 +576,7 @@ fun PlayerScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Icon(Icons.Filled.Devices, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(15.dp))
                             Text(
-                                text = UrlSecurity.platformCompatibilityLabel(item.streamUrl),
+                                text = stringResource(R.string.player_branded_quality_note),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -631,19 +619,6 @@ fun PlayerScreen(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(if (saved) R.string.action_saved else R.string.action_save))
-                            }
-                        }
-
-                        if (!currentProxyConfig.isActive) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(
-                                    onClick = { UrlSecurity.openExternalUrl(context, item.sourcePageUrl ?: item.streamUrl) },
-                                    modifier = Modifier.height(48.dp),
-                                ) {
-                                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("Browser")
-                                }
                             }
                         }
 

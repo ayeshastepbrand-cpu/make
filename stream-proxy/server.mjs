@@ -11,6 +11,8 @@ import {
   verifyCsrfAndOrigin,
 } from "./password-auth.mjs";
 import { createAdminResetService, parseAdminEmailAllowlist } from "./admin-reset.mjs";
+import { createAdminOtpService } from "./admin-otp.mjs";
+import { createUserOtpService, isValidUserEmail } from "./user-otp.mjs";
 import { loadSmtpConfigFromEnv, sendSmtpMail } from "./mailer.mjs";
 import {
   ProxyValidationError,
@@ -66,6 +68,14 @@ const AUTH_PATHS = new Set([
   "/api/auth/me",
   "/api/admin/forgot-password",
   "/api/admin/reset-password",
+  "/api/admin/otp/request",
+  "/api/admin/otp/verify",
+  "/api/admin/otp/me",
+  "/api/admin/otp/logout",
+  "/api/auth/otp/request",
+  "/api/auth/otp/verify",
+  "/api/auth/otp/me",
+  "/api/auth/otp/logout",
 ]);
 
 function verifyOriginIfPresent(req, allowedOrigins) {
@@ -340,15 +350,61 @@ export function createProxyServer(options = {}) {
     max: options.resetRateLimitPer15Min ?? 10,
   });
 
+  const otpReqIpLimiter = createWindowRateLimiter({
+    windowMs: 15 * 60_000,
+    max: options.otpRequestRateLimitPer15Min ?? 5,
+  });
+  const otpReqEmailLimiter = createWindowRateLimiter({
+    windowMs: 15 * 60_000,
+    max: options.otpRequestEmailRateLimitPer15Min ?? 3,
+  });
+  const otpVerifyIpLimiter = createWindowRateLimiter({
+    windowMs: 15 * 60_000,
+    max: options.otpVerifyRateLimitPer15Min ?? 10,
+  });
+  const otpVerifyEmailLimiter = createWindowRateLimiter({
+    windowMs: 15 * 60_000,
+    max: options.otpVerifyEmailRateLimitPer15Min ?? 5,
+  });
+
   const resetSecretKey = options.resetSecretKey ?? (
     process.env.RESET_TOKEN_SECRET && process.env.RESET_TOKEN_SECRET.trim().length > 0
       ? deriveSecretKey(process.env.RESET_TOKEN_SECRET)
       : secretKey
   );
+  const otpSecretKey = options.otpSecretKey ?? (
+    process.env.OTP_SECRET && process.env.OTP_SECRET.trim().length > 0
+      ? deriveSecretKey(process.env.OTP_SECRET)
+      : resetSecretKey
+  );
   const adminEmails = options.adminEmails ?? parseAdminEmailAllowlist(process.env.ADMIN_EMAIL ?? "");
   const adminReset = options.adminReset ?? createAdminResetService({
     resetSecretKey,
     adminEmails,
+  });
+  const adminOtp = options.adminOtp ?? createAdminOtpService({
+    otpSecretKey,
+    adminEmails,
+  });
+  const userOtpSecretKey = options.userOtpSecretKey ?? deriveSecretKey(`user-otp:${otpSecretKey.toString("hex")}`);
+  const userOtp = options.userOtp ?? createUserOtpService({
+    otpSecretKey: userOtpSecretKey,
+  });
+  const userOtpReqIpLimiter = createWindowRateLimiter({
+    windowMs: 15 * 60_000,
+    max: options.userOtpRequestRateLimitPer15Min ?? 8,
+  });
+  const userOtpReqEmailLimiter = createWindowRateLimiter({
+    windowMs: 15 * 60_000,
+    max: options.userOtpRequestEmailRateLimitPer15Min ?? 4,
+  });
+  const userOtpVerifyIpLimiter = createWindowRateLimiter({
+    windowMs: 15 * 60_000,
+    max: options.userOtpVerifyRateLimitPer15Min ?? 15,
+  });
+  const userOtpVerifyEmailLimiter = createWindowRateLimiter({
+    windowMs: 15 * 60_000,
+    max: options.userOtpVerifyEmailRateLimitPer15Min ?? 6,
   });
   const smtpConfig = options.smtpConfig ?? loadSmtpConfigFromEnv(process.env);
   const sendMailFn = options.sendMail ?? ((msg) => sendSmtpMail(smtpConfig, msg));
@@ -415,7 +471,8 @@ export function createProxyServer(options = {}) {
     try {
       applySecurityAndCorsHeaders(req, res, allowedOrigins);
       const requestUrl = new URL(req.url || "/", "http://localhost");
-      const pathname = requestUrl.pathname;
+      const rawPath = requestUrl.pathname;
+      const pathname = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath;
 
       if (pathname === "/healthz" && req.method === "GET") {
         sendJson(res, 200, { ok: true });
@@ -648,6 +705,289 @@ export function createProxyServer(options = {}) {
           ok: true,
           message: "Your new PIN has been saved. You can sign in now.",
         });
+        return;
+      }
+
+      if (pathname === "/api/admin/otp/request" && req.method === "POST") {
+        verifyOriginIfPresent(req, allowedOrigins);
+        requireJsonContentType(req);
+        const ip = getClientIp(req, trustProxy);
+        const ipCheck = otpReqIpLimiter(ip);
+        if (!ipCheck.allowed) {
+          sendJson(
+            res,
+            429,
+            { error: "Too many OTP requests. Please try again later." },
+            { "Retry-After": String(ipCheck.retryAfterSec) }
+          );
+          return;
+        }
+        const body = await readJsonBody(req, MAX_SESSION_BODY_BYTES);
+        const email = normalizeEmail(body?.email);
+        if (!email || !email.includes("@")) {
+          sendJson(res, 400, { error: "Please enter a valid admin email address." });
+          return;
+        }
+        const emailCheck = otpReqEmailLimiter(email);
+        if (!emailCheck.allowed) {
+          sendJson(
+            res,
+            429,
+            { error: "Please wait before requesting another OTP for this email." },
+            { "Retry-After": String(emailCheck.retryAfterSec) }
+          );
+          return;
+        }
+
+        const genericMessage =
+          "If this email is authorized for Admin access, a 6-digit OTP has been sent. Please check your inbox.";
+
+        if (!options.sendMail && !smtpConfig.configured) {
+          sendJson(res, 503, {
+            error: "Gmail SMTP is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, ADMIN_EMAIL, and RESET_TOKEN_SECRET.",
+          });
+          return;
+        }
+
+        const issued = adminOtp.issueOtpChallenge(email);
+        if (issued.shouldSendEmail && issued.otp) {
+          try {
+            await sendMailFn({
+              to: issued.email,
+              subject: "MakeMyTV Control Center — Your Admin OTP Code",
+              text: [
+                "Hello,",
+                "",
+                "Your one-time verification code for MakeMyTV Control Center Admin access is:",
+                "",
+                `    ${issued.otp}`,
+                "",
+                "This 6-digit OTP expires in 10 minutes and can only be used once.",
+                "If you did not request this code, you can safely ignore this email.",
+              ].join("\n"),
+            });
+          } catch (err) {
+            const safeCode = err && typeof err.message === "string" && /^SMTP error \d{3}$/.test(err.message)
+              ? err.message
+              : "SMTP connection/auth failed";
+            console.warn("Admin OTP email delivery failed:", safeCode);
+            sendJson(res, 502, {
+              error:
+                "Could not send OTP email via Gmail SMTP. Check SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, and your 16-character Google App Password.",
+            });
+            return;
+          }
+        }
+
+        sendJson(res, 200, {
+          ok: true,
+          challenge: issued.challenge,
+          expiresInSec: issued.expiresInSec,
+          message: genericMessage,
+        });
+        return;
+      }
+
+      if (pathname === "/api/admin/otp/verify" && req.method === "POST") {
+        verifyOriginIfPresent(req, allowedOrigins);
+        requireJsonContentType(req);
+        const ip = getClientIp(req, trustProxy);
+        const ipCheck = otpVerifyIpLimiter(ip);
+        if (!ipCheck.allowed) {
+          sendJson(
+            res,
+            429,
+            { error: "Too many verification attempts. Please try again later." },
+            { "Retry-After": String(ipCheck.retryAfterSec) }
+          );
+          return;
+        }
+        const body = await readJsonBody(req, MAX_SESSION_BODY_BYTES);
+        const email = normalizeEmail(body?.email);
+        const otp = typeof body?.otp === "string" ? body.otp.trim() : "";
+        const challenge = typeof body?.challenge === "string" ? body.challenge.trim() : "";
+        if (!email || !email.includes("@")) {
+          sendJson(res, 400, { error: "Please enter a valid admin email address." });
+          return;
+        }
+        const emailCheck = otpVerifyEmailLimiter(email);
+        if (!emailCheck.allowed) {
+          sendJson(
+            res,
+            429,
+            { error: "Too many OTP verification attempts for this email. Please wait before trying again." },
+            { "Retry-After": String(emailCheck.retryAfterSec) }
+          );
+          return;
+        }
+        const result = adminOtp.verifyOtpAndIssueSession({ email, otp, challenge });
+        if (!result.ok) {
+          sendJson(res, 401, { error: result.error });
+          return;
+        }
+        sendJson(res, 200, {
+          ok: true,
+          token: result.token,
+          expiresInSec: result.expiresInSec,
+          user: result.user,
+        });
+        return;
+      }
+
+      if (pathname === "/api/admin/otp/me" && req.method === "GET") {
+        const token = extractBearerToken(req);
+        const sessionUser = adminOtp.verifySessionToken(token);
+        if (!sessionUser) {
+          sendJson(res, 401, { error: "Admin session is invalid or expired." });
+          return;
+        }
+        sendJson(res, 200, {
+          ok: true,
+          user: {
+            uid: sessionUser.uid,
+            email: sessionUser.email,
+            displayName: sessionUser.displayName,
+            role: sessionUser.role,
+            authMethod: sessionUser.authMethod,
+          },
+        });
+        return;
+      }
+
+      if (pathname === "/api/admin/otp/logout" && req.method === "POST") {
+        verifyOriginIfPresent(req, allowedOrigins);
+        const authHeader = req.headers.authorization;
+        if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
+          adminOtp.revokeSessionToken(authHeader.slice(7).trim());
+        }
+        sendJson(res, 200, { ok: true });
+        return;
+      }
+
+      if (pathname === "/api/auth/otp/request" && req.method === "POST") {
+        verifyOriginIfPresent(req, allowedOrigins);
+        requireJsonContentType(req);
+        const ip = getClientIp(req, trustProxy);
+        const ipCheck = userOtpReqIpLimiter(ip);
+        if (!ipCheck.allowed) {
+          sendJson(res, 429, { error: "Too many OTP requests. Please try again later." }, { "Retry-After": String(ipCheck.retryAfterSec) });
+          return;
+        }
+        const body = await readJsonBody(req, MAX_SESSION_BODY_BYTES);
+        const email = normalizeEmail(body?.email);
+        if (!isValidUserEmail(email)) {
+          sendJson(res, 400, { error: "Please enter a valid email address." });
+          return;
+        }
+        const emailCheck = userOtpReqEmailLimiter(email);
+        if (!emailCheck.allowed) {
+          sendJson(res, 429, { error: "Please wait before requesting another OTP for this email." }, { "Retry-After": String(emailCheck.retryAfterSec) });
+          return;
+        }
+        if (!options.sendMail && !smtpConfig.configured) {
+          sendJson(res, 503, { error: "Gmail SMTP is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, and RESET_TOKEN_SECRET." });
+          return;
+        }
+        const issued = userOtp.issueOtpChallenge(email);
+        if (!issued) {
+          sendJson(res, 400, { error: "Please enter a valid email address." });
+          return;
+        }
+        try {
+          await sendMailFn({
+            to: issued.email,
+            subject: "MakeMyTV — Your Login OTP Code",
+            text: [
+              "Hello,",
+              "",
+              "Your one-time login code for MakeMyTV is:",
+              "",
+              `    ${issued.otp}`,
+              "",
+              "This 6-digit OTP expires in 10 minutes and can only be used once.",
+              "If you did not request this code, you can safely ignore this email.",
+            ].join("\n"),
+          });
+        } catch (err) {
+          const safeCode = err && typeof err.message === "string" && /^SMTP error \d{3}$/.test(err.message)
+            ? err.message
+            : "SMTP connection/auth failed";
+          console.warn("User OTP email delivery failed:", safeCode);
+          sendJson(res, 502, { error: "Could not send OTP email via Gmail SMTP. Check SMTP settings and your 16-character Google App Password." });
+          return;
+        }
+        sendJson(res, 200, {
+          ok: true,
+          challenge: issued.challenge,
+          expiresInSec: issued.expiresInSec,
+          message: `A 6-digit OTP has been sent to ${issued.email}. Please check your inbox.`,
+        });
+        return;
+      }
+
+      if (pathname === "/api/auth/otp/verify" && req.method === "POST") {
+        verifyOriginIfPresent(req, allowedOrigins);
+        requireJsonContentType(req);
+        const ip = getClientIp(req, trustProxy);
+        const ipCheck = userOtpVerifyIpLimiter(ip);
+        if (!ipCheck.allowed) {
+          sendJson(res, 429, { error: "Too many verification attempts. Please try again later." }, { "Retry-After": String(ipCheck.retryAfterSec) });
+          return;
+        }
+        const body = await readJsonBody(req, MAX_SESSION_BODY_BYTES);
+        const email = normalizeEmail(body?.email);
+        const otp = typeof body?.otp === "string" ? body.otp.trim() : "";
+        const challenge = typeof body?.challenge === "string" ? body.challenge.trim() : "";
+        if (!isValidUserEmail(email)) {
+          sendJson(res, 400, { error: "Please enter a valid email address." });
+          return;
+        }
+        const emailCheck = userOtpVerifyEmailLimiter(email);
+        if (!emailCheck.allowed) {
+          sendJson(res, 429, { error: "Too many OTP verification attempts for this email. Please wait before trying again." }, { "Retry-After": String(emailCheck.retryAfterSec) });
+          return;
+        }
+        const result = userOtp.verifyOtpAndIssueSession({ email, otp, challenge });
+        if (!result.ok) {
+          sendJson(res, 401, { error: result.error });
+          return;
+        }
+        sendJson(res, 200, {
+          ok: true,
+          token: result.token,
+          expiresInSec: result.expiresInSec,
+          user: result.user,
+        });
+        return;
+      }
+
+      if (pathname === "/api/auth/otp/me" && req.method === "GET") {
+        const token = extractBearerToken(req);
+        const sessionUser = userOtp.verifySessionToken(token);
+        if (!sessionUser) {
+          sendJson(res, 401, { error: "Session is invalid or expired." });
+          return;
+        }
+        sendJson(res, 200, {
+          ok: true,
+          user: {
+            uid: sessionUser.uid,
+            email: sessionUser.email,
+            displayName: sessionUser.displayName,
+            role: sessionUser.role,
+            authMethod: sessionUser.authMethod,
+          },
+        });
+        return;
+      }
+
+      if (pathname === "/api/auth/otp/logout" && req.method === "POST") {
+        verifyOriginIfPresent(req, allowedOrigins);
+        const authHeader = req.headers.authorization;
+        if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
+          userOtp.revokeSessionToken(authHeader.slice(7).trim());
+        }
+        sendJson(res, 200, { ok: true });
         return;
       }
 

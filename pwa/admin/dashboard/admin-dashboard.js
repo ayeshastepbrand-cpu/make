@@ -3,7 +3,10 @@
 
   const cfg = window.MAKEMYTV_CONFIG || {};
   const rawBase = typeof cfg.authBaseUrl === "string" ? cfg.authBaseUrl.trim().replace(/\/+$/, "") : "";
-  const isConfigured = rawBase.length > 0 && /^https?:\/\//i.test(rawBase);
+  const hasValidAbsolute = rawBase.length > 0 && /^https?:\/\//i.test(rawBase);
+  const isSameOrigin = hasValidAbsolute && rawBase.toLowerCase() === window.location.origin.toLowerCase();
+  const apiBase = (!hasValidAbsolute || isSameOrigin) ? "" : rawBase;
+  const isConfigured = true;
   const authorizedEmail = (typeof cfg.adminEmail === "string" && cfg.adminEmail.trim())
     ? cfg.adminEmail.trim().toLowerCase()
     : "delhi.stepbrand@gmail.com";
@@ -75,18 +78,18 @@
   function redirectToLogin(reason) {
     sessionStorage.removeItem(TOKEN_KEY);
     const qs = reason ? `?reason=${encodeURIComponent(reason)}` : "";
-    window.location.replace(`/admin/login${qs}`);
+    window.location.replace(`/admin/login/${qs}`);
   }
 
-  // Protected Route Guard: verify active bearer token with stream-proxy /api/auth/me.
+  // Protected Route Guard: verify active admin session token via /api/auth/me.
   async function verifySessionOrRedirect() {
     const token = sessionStorage.getItem(TOKEN_KEY);
-    if (!isConfigured || !token) {
+    if (!token) {
       redirectToLogin("");
       return;
     }
     try {
-      const res = await fetch(`${rawBase}/api/auth/me`, {
+      const res = await fetch(`${apiBase}/api/auth/me`, {
         method: "GET",
         credentials: "include",
         headers: {
@@ -115,27 +118,30 @@
   async function logout() {
     const token = sessionStorage.getItem(TOKEN_KEY);
     sessionStorage.removeItem(TOKEN_KEY);
-    if (isConfigured && token) {
+    if (token) {
       try {
-        const csrfRes = await fetch(`${rawBase}/api/auth/csrf`, { method: "GET", credentials: "include" });
+        const csrfRes = await fetch(`${apiBase}/api/auth/csrf`, {
+          method: "GET",
+          credentials: "include",
+          headers: { Accept: "application/json" }
+        });
         const csrfData = await csrfRes.json().catch(() => ({}));
-        if (csrfData.csrfToken) {
-          await fetch(`${rawBase}/api/auth/logout`, {
-            method: "POST",
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-              "X-CSRF-Token": csrfData.csrfToken,
-              Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({})
-          });
-        }
+        const headers = {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        };
+        if (csrfData.csrfToken) headers["X-CSRF-Token"] = csrfData.csrfToken;
+        await fetch(`${apiBase}/api/auth/logout`, {
+          method: "POST",
+          credentials: "include",
+          headers,
+          body: JSON.stringify({})
+        });
       } catch {
         // Best-effort revocation
       }
     }
-    window.location.replace("/admin/login");
+    window.location.replace("/admin/login/");
   }
 
   function renderOverview() {
@@ -303,7 +309,7 @@
 
     document.getElementById("dash-admin-subtitle").textContent = `Signed in as ${activeUser.email}`;
     document.getElementById("settings-email").textContent = activeUser.email;
-    document.getElementById("settings-auth-meta").textContent = `Auth method: ${activeUser.authMethod || "password"} • Protected route /admin/dashboard`;
+    document.getElementById("settings-auth-meta").textContent = `Auth method: ${activeUser.authMethod === "email_otp" ? "Email OTP" : (activeUser.authMethod || "Email OTP")} • Protected route /admin/dashboard`;
     const proxyUrl = (typeof cfg.streamProxyBaseUrl === "string" && cfg.streamProxyBaseUrl.trim())
       ? cfg.streamProxyBaseUrl.trim()
       : (rawBase || "Not configured");

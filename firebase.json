@@ -39,7 +39,11 @@
       { "source": "/watch/**", "destination": "/index.html" },
       { "source": "/reels/**", "destination": "/index.html" },
       { "source": "/live", "destination": "/index.html" },
-      { "source": "/movies", "destination": "/index.html" }
+      { "source": "/movies", "destination": "/index.html" },
+      { "source": "/admin", "destination": "/admin/index.html" },
+      { "source": "/admin/login", "destination": "/admin/login/index.html" },
+      { "source": "/admin/forgot-password", "destination": "/admin/forgot-password/index.html" },
+      { "source": "/admin/dashboard", "destination": "/admin/dashboard/index.html" }
     ]
   },
   "emulators": {

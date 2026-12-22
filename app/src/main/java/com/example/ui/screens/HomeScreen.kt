@@ -258,7 +258,7 @@ fun HomeScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(SampleDramaSeries.preferredGenres) { genre ->
+                    items(SampleDramaSeries.preferredGenres, key = { it }) { genre ->
                         FilterChip(
                             selected = selectedGenre == genre,
                             onClick = { selectedGenre = genre },
@@ -391,11 +391,12 @@ fun HomeScreen(
                             actionLabel = stringResource(R.string.action_see_all),
                             onActionClick = onSeeAllShows,
                         )
+                        val visibleTrending = remember(trendingSeries) { trendingSeries.take(10) }
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            items(trendingSeries.take(10), key = { it.id }) { show ->
+                            items(visibleTrending, key = { it.id }) { show ->
                                 SeriesPosterCard(
                                     series = show,
                                     onClick = { onOpenSeries(show.id) },
@@ -416,11 +417,12 @@ fun HomeScreen(
                             actionLabel = stringResource(R.string.action_see_all),
                             onActionClick = onSeeAllShows,
                         )
+                        val visibleTopPicks = remember(allSeries) { allSeries.take(10) }
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            itemsIndexed(allSeries.take(10), key = { _, s -> "top_${s.id}" }) { idx, show ->
+                            itemsIndexed(visibleTopPicks, key = { _, s -> "top_${s.id}" }) { idx, show ->
                                 SeriesPosterCard(
                                     series = show,
                                     rankNumber = idx + 1,
@@ -470,11 +472,12 @@ fun HomeScreen(
                             actionLabel = stringResource(R.string.action_see_all),
                             onActionClick = onSeeAllShows,
                         )
+                        val visibleNewReleases = remember(newReleases) { newReleases.take(10) }
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            items(newReleases.take(10), key = { "new_${it.id}" }) { show ->
+                            items(visibleNewReleases, key = { "new_${it.id}" }) { show ->
                                 SeriesPosterCard(
                                     series = show,
                                     onClick = { onOpenSeries(show.id) },
@@ -495,11 +498,12 @@ fun HomeScreen(
                             actionLabel = stringResource(R.string.action_see_all),
                             onActionClick = onSeeAllLive,
                         )
+                        val visibleLive = remember(liveChannels) { liveChannels.take(10) }
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            items(liveChannels.take(10), key = { it.id }) { channel ->
+                            items(visibleLive, key = { it.id }) { channel ->
                                 LiveChannelCard(
                                     item = channel,
                                     onClick = { onPlayItem(channel) },
@@ -539,11 +543,12 @@ fun HomeScreen(
                                     actionLabel = stringResource(R.string.action_see_all),
                                     onActionClick = onSeeAllMovies,
                                 )
+                                val visibleMovies = remember(movies) { movies.take(12) }
                                 LazyRow(
                                     contentPadding = PaddingValues(horizontal = 16.dp),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
-                                    items(movies.take(12), key = { it.id }) { movie ->
+                                    items(visibleMovies, key = { it.id }) { movie ->
                                         MoviePosterCard(
                                             item = movie,
                                             onClick = { onPlayItem(movie) },

@@ -268,37 +268,53 @@ fun PasswordAccountShell(
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Text(
-                                        text = stringResource(R.string.account_password_badge),
+                                        text = stringResource(
+                                            when (session.authMethod) {
+                                                "guest" -> R.string.account_guest_badge
+                                                "user_email_otp" -> R.string.account_user_otp_badge
+                                                "email_otp" -> R.string.account_admin_otp_badge
+                                                else -> R.string.account_password_badge
+                                            }
+                                        ),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.secondary,
                                     )
                                 }
                                 Text(
-                                    text = stringResource(R.string.account_password_sync_note),
+                                    text = stringResource(
+                                        when (session.authMethod) {
+                                            "guest" -> R.string.account_guest_note
+                                            "user_email_otp" -> R.string.account_user_otp_sync_note
+                                            "email_otp" -> R.string.account_admin_otp_sync_note
+                                            else -> R.string.account_password_sync_note
+                                        }
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
 
-                        Button(
-                            onClick = onSwitchToGoogle,
-                            shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                                .testTag("password_switch_to_google_button"),
-                        ) {
-                            Icon(Icons.Filled.AccountCircle, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.auth_signin_google),
-                                fontWeight = FontWeight.Bold,
-                            )
+                        if (session.authMethod != "user_email_otp" && session.authMethod != "guest") {
+                            Button(
+                                onClick = onSwitchToGoogle,
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(52.dp)
+                                    .testTag("password_switch_to_google_button"),
+                            ) {
+                                Icon(Icons.Filled.AccountCircle, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.auth_signin_google),
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
                         }
 
                         OutlinedButton(
@@ -312,7 +328,10 @@ fun PasswordAccountShell(
                             Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = stringResource(R.string.action_sign_out),
+                                text = stringResource(
+                                    if (session.authMethod == "guest") R.string.action_exit_guest
+                                    else R.string.action_sign_out
+                                ),
                                 fontWeight = FontWeight.SemiBold,
                             )
                         }

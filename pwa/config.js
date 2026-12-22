@@ -13,7 +13,7 @@ window.MAKEMYTV_CONFIG = {
   firestoreDatabaseId: "ai-studio-android-vibetv-20f9377d-cf1c-4052-b8e1-31a48d60f1ac",
   // Optional: HTTPS origin of your deployed stream-proxy backend for email/password authentication.
   // Example: "https://api.makemytv.app" (same-origin relative requests work when served behind Nginx).
-  authBaseUrl: "https://makemytv.app",
+  authBaseUrl: "https://makemytvapp.netlify.app",
   // Optional: HTTPS origin of your deployed stream-proxy backend for masked video streaming.
   // Leave blank to reuse authBaseUrl automatically when signed in.
   streamProxyEnabled: true,
