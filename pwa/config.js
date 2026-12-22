@@ -11,9 +11,8 @@ window.MAKEMYTV_CONFIG = {
   // to enable live Firestore sync on top of the built-in catalog.
   firebaseProjectId: "gen-lang-client-0531953026",
   firestoreDatabaseId: "ai-studio-android-vibetv-20f9377d-cf1c-4052-b8e1-31a48d60f1ac",
-  // Optional: HTTPS origin of your deployed stream-proxy backend for email/password authentication.
-  // Example: "https://api.makemytv.app" (same-origin relative requests work when served behind Nginx).
-  authBaseUrl: "https://makemytvapp.netlify.app",
+  // Leave blank to use same-origin relative /api/* routes (works on Netlify production & previews with zero CORS errors).
+  authBaseUrl: "",
   // Optional: HTTPS origin of your deployed stream-proxy backend for masked video streaming.
   // Leave blank to reuse authBaseUrl automatically when signed in.
   streamProxyEnabled: true,

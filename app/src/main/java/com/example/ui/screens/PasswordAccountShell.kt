@@ -172,7 +172,7 @@ fun PasswordAccountShell(
                             if (link.startsWith("https://") || link.startsWith("http://")) {
                                 activeMedia = MediaItem(
                                     id = "quick_${link.hashCode()}",
-                                    title = "Direct Stream",
+                                    title = "MakeMyTV Stream",
                                     streamUrl = link,
                                 )
                             }
@@ -271,8 +271,6 @@ fun PasswordAccountShell(
                                         text = stringResource(
                                             when (session.authMethod) {
                                                 "guest" -> R.string.account_guest_badge
-                                                "user_email_otp" -> R.string.account_user_otp_badge
-                                                "email_otp" -> R.string.account_admin_otp_badge
                                                 else -> R.string.account_password_badge
                                             }
                                         ),
@@ -284,8 +282,6 @@ fun PasswordAccountShell(
                                     text = stringResource(
                                         when (session.authMethod) {
                                             "guest" -> R.string.account_guest_note
-                                            "user_email_otp" -> R.string.account_user_otp_sync_note
-                                            "email_otp" -> R.string.account_admin_otp_sync_note
                                             else -> R.string.account_password_sync_note
                                         }
                                     ),
@@ -295,7 +291,7 @@ fun PasswordAccountShell(
                             }
                         }
 
-                        if (session.authMethod != "user_email_otp" && session.authMethod != "guest") {
+                        if (session.authMethod != "guest") {
                             Button(
                                 onClick = onSwitchToGoogle,
                                 shape = RoundedCornerShape(16.dp),

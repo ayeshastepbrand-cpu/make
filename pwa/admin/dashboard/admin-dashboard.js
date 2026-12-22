@@ -4,8 +4,11 @@
   const cfg = window.MAKEMYTV_CONFIG || {};
   const rawBase = typeof cfg.authBaseUrl === "string" ? cfg.authBaseUrl.trim().replace(/\/+$/, "") : "";
   const hasValidAbsolute = rawBase.length > 0 && /^https?:\/\//i.test(rawBase);
+  const rawHost = (() => { try { return hasValidAbsolute ? new URL(rawBase).hostname.toLowerCase() : ""; } catch { return ""; } })();
+  const curHost = (window.location.hostname || "").toLowerCase();
   const isSameOrigin = hasValidAbsolute && rawBase.toLowerCase() === window.location.origin.toLowerCase();
-  const apiBase = (!hasValidAbsolute || isSameOrigin) ? "" : rawBase;
+  const bothNetlify = rawHost.endsWith(".netlify.app") && curHost.endsWith(".netlify.app");
+  const apiBase = (!hasValidAbsolute || isSameOrigin || bothNetlify) ? "" : rawBase;
   const isConfigured = true;
   const authorizedEmail = (typeof cfg.adminEmail === "string" && cfg.adminEmail.trim())
     ? cfg.adminEmail.trim().toLowerCase()
@@ -309,7 +312,7 @@
 
     document.getElementById("dash-admin-subtitle").textContent = `Signed in as ${activeUser.email}`;
     document.getElementById("settings-email").textContent = activeUser.email;
-    document.getElementById("settings-auth-meta").textContent = `Auth method: ${activeUser.authMethod === "email_otp" ? "Email OTP" : (activeUser.authMethod || "Email OTP")} • Protected route /admin/dashboard`;
+    document.getElementById("settings-auth-meta").textContent = `Auth method: ${activeUser.authMethod === "email_pin" ? "Email & PIN" : (activeUser.authMethod || "Email & PIN")} • Protected route /admin/dashboard`;
     const proxyUrl = (typeof cfg.streamProxyBaseUrl === "string" && cfg.streamProxyBaseUrl.trim())
       ? cfg.streamProxyBaseUrl.trim()
       : (rawBase || "Not configured");

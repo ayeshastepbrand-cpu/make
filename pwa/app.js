@@ -80,7 +80,7 @@
   ];
 
   const LIVE_CHANNELS = [
-    { id: "sample_live_showcase", title: "MakeMyTV Showcase HD", desc: "Multi-bitrate HLS broadcast showcase", category: "Entertainment", thumb: BASE_MP4 + "/images/BigBuckBunny.jpg", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
+    { id: "sample_live_showcase", title: "MakeMyTV Showcase HD", desc: "MakeMyTV Live • Adaptive HD Showcase", category: "Entertainment", thumb: BASE_MP4 + "/images/BigBuckBunny.jpg", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
     { id: "sample_live_news", title: "Pulse Global News", desc: "24/7 Headlines & Live Signal Feed", category: "News", thumb: BASE_MP4 + "/images/ForBiggerMeltdowns.jpg", url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8" },
     { id: "sample_live_scifi", title: "CineSci-Fi Live", desc: "Tears of Steel — Sci-Fi Feature Broadcast", category: "Movies", thumb: BASE_MP4 + "/images/TearsOfSteel.jpg", url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" },
     { id: "sample_live_cinema", title: "Starlight Cinema", desc: "Sintel — Fantasy Feature & Indie Shorts", category: "Movies", thumb: BASE_MP4 + "/images/Sintel.jpg", url: "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8" },
@@ -118,6 +118,10 @@
   const isIOS = isIOSPreview || /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isIOSInAppOrAltBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Line\/|MicroMessenger|WhatsApp|Snapchat|Twitter|GSA/i.test(ua);
   const isStandalone = !isIOSPreview && ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true);
+  const isAndroidBrowser = /Android/i.test(ua);
+  const modeParam = (urlParams.get("mode") || "").toLowerCase();
+  const isDesktopPlatform = modeParam === "desktop" || (!isIOS && !isAndroidBrowser && !isStandalone && modeParam !== "pwa");
+  document.documentElement.dataset.platform = isIOS ? "ios-pwa" : (isDesktopPlatform ? "desktop" : "pwa");
 
   function safeHttpUrl(raw) {
     if (!raw || typeof raw !== "string") return "";
@@ -278,7 +282,7 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || typeof data.streamUrl !== "string" || !data.streamUrl) {
-      throw new Error(data.error || "Stream proxy rejected this video URL.");
+      throw new Error("Could not load this stream right now.");
     }
     return { url: data.streamUrl, authHeader, proxied: true };
   }
@@ -294,6 +298,8 @@
       const hls = new window.Hls({
         enableWorker: true,
         lowLatencyMode: true,
+        startLevel: -1,
+        fragLoadingMaxRetry: 4,
         capLevelToPlayerSize: true,
         abrEwmaDefaultEstimate: 500000,
         abrBandWidthFactor: 0.7,
@@ -312,7 +318,7 @@
       state.hlsInstances.set(video, hls);
     } else if (resolved.proxied && resolved.authHeader) {
       // Native <video src> cannot attach custom Authorization headers; inform user cleanly.
-      showToast("Masked proxy playback for this stream requires HLS.js support in this browser.");
+      showToast("Please update your browser to play this MakeMyTV video.");
       return;
     } else {
       // Native HLS playback on iOS/macOS Safari or direct MP4 when proxy is not configured.
@@ -333,7 +339,7 @@
     }
     const clean = safeHttpUrl(url);
     if (!clean) {
-      showToast("Invalid or unsafe stream URL");
+      showToast("Please enter a valid MakeMyTV video link.");
       return;
     }
     const isHls = /\.m3u8(\?|$)/i.test(clean);
@@ -354,7 +360,7 @@
       })
       .catch((err) => {
         if (state.attachSeq.get(video) !== seq) return;
-        showToast(err && err.message ? err.message : "Could not connect to stream proxy.");
+        showToast("Stream is temporarily unavailable. Please try again.");
       });
   }
 
@@ -600,7 +606,7 @@
     stopVideo(document.getElementById("live-video"));
     const clean = safeHttpUrl(media.url);
     if (!clean) {
-      showToast("Please provide a valid public http:// or https:// stream link.");
+      showToast("Please enter a valid MakeMyTV video link.");
       return;
     }
     const modal = document.getElementById("player-modal");
@@ -608,23 +614,23 @@
     const body = document.getElementById("modal-body");
     const isSample = media.id && media.id.startsWith("sample_");
     state.modalItem = {
-      id: media.id || ("direct_" + clean.slice(-16)),
+      id: media.id || ("stream_" + clean.slice(-16)),
       kind: "movie",
-      title: media.title || "Direct Stream",
-      subtitle: media.category || "Direct Link",
+      title: media.title || "MakeMyTV Stream",
+      subtitle: media.category || "MakeMyTV",
       thumb: media.thumb || "./assets/logo.jpg",
       url: clean,
-      shareUrl: buildShareUrl(isSample ? { watch: media.id } : { title: media.title || "Stream", stream: clean }),
+      shareUrl: buildShareUrl(isSample ? { watch: media.id } : undefined),
       shareText: "Watch \"" + (media.title || "Stream") + "\" on MakeMyTV!"
     };
 
     document.getElementById("modal-title").textContent = state.modalItem.title;
-    document.getElementById("modal-subtitle").textContent = state.modalItem.subtitle + " • Direct device stream";
+    document.getElementById("modal-subtitle").textContent = state.modalItem.subtitle + " • MakeMyTV Player • Auto Adaptive";
     syncModalSaveBtn();
     attachStream(video, clean, true);
 
     body.replaceChildren();
-    body.append(el("p", "synopsis", media.desc || "Streaming directly to your device."));
+    body.append(el("p", "synopsis", media.desc || "Playing smoothly on MakeMyTV Player."));
     modal.classList.remove("hidden");
   }
 
@@ -644,7 +650,7 @@
   function switchTab(tab) {
     state.tab = tab;
     document.querySelectorAll(".tab-view").forEach((s) => s.classList.toggle("active", s.id === "tab-" + tab));
-    document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".nav-item, .desktop-nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
     if (tab !== "live") {
       stopVideo(document.getElementById("live-video"));
     } else if (!document.getElementById("live-video").src) {
@@ -808,7 +814,7 @@
     setupInstallPrompt();
     setupShareModal();
 
-    document.querySelectorAll(".nav-item").forEach((b) => {
+    document.querySelectorAll(".nav-item, .desktop-nav-item").forEach((b) => {
       b.addEventListener("click", () => switchTab(b.dataset.tab));
     });
     document.querySelectorAll("[data-jump-tab]").forEach((b) => {
@@ -824,10 +830,10 @@
       const normalized = raw.includes("://") ? raw : "https://" + raw;
       const clean = safeHttpUrl(normalized);
       if (!clean) {
-        showToast("Enter a valid public http:// or https:// stream link.");
+        showToast("Please enter a valid MakeMyTV video link.");
         return;
       }
-      openMediaModal({ id: "", title: "Direct Stream", category: "Direct Link", url: clean });
+      openMediaModal({ id: "", title: "MakeMyTV Stream", category: "MakeMyTV", url: clean });
       input.value = "";
     });
     document.getElementById("live-save-btn").addEventListener("click", () => {

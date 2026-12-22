@@ -35,6 +35,10 @@ function checkLimit(map, key, max) {
 
 function getAllowedOrigins() {
   const set = new Set(DEFAULT_ORIGINS);
+  for (const envOrigin of [process.env.URL, process.env.DEPLOY_PRIME_URL, process.env.DEPLOY_URL]) {
+    const cleaned = String(envOrigin || "").trim().replace(/\/+$/, "");
+    if (cleaned && /^https?:\/\//i.test(cleaned)) set.add(cleaned);
+  }
   const raw = process.env.ALLOWED_ORIGINS || "";
   for (const part of raw.split(",")) {
     const cleaned = part.trim().replace(/\/+$/, "");
@@ -160,7 +164,7 @@ export async function handler(event) {
       503,
       {
         error:
-          "Gmail SMTP is not configured on Netlify yet. Add SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS (16-char Google App Password), ADMIN_EMAIL, and RESET_TOKEN_SECRET in Netlify Site Environment Variables and redeploy.",
+          "Gmail SMTP is not linked on Netlify yet. Add SMTP_USER (your Gmail), SMTP_PASS (16-char Google App Password), and RESET_TOKEN_SECRET in Netlify Site Environment Variables and redeploy.",
       },
       headers
     );

@@ -4,103 +4,54 @@
 
 [functions]
   node_bundler = "esbuild"
-  included_files = ["stream-proxy/user-otp.mjs", "stream-proxy/admin-otp.mjs", "stream-proxy/admin-reset.mjs", "stream-proxy/mailer.mjs", "stream-proxy/password-auth.mjs"]
+  included_files = ["stream-proxy/admin-reset.mjs", "stream-proxy/mailer.mjs", "stream-proxy/password-auth.mjs"]
 
-# User Email OTP API routed to Netlify Function (stateless HMAC-SHA256, strictly role: "user")
+# Admin Email & PIN Login API routed to Netlify Function (stateless HMAC-SHA256 + scrypt, zero hardcoded PIN)
 [[redirects]]
-  from = "/api/auth/otp/request"
-  to = "/.netlify/functions/user-otp?action=request"
+  from = "/api/auth/csrf"
+  to = "/.netlify/functions/admin-auth?action=csrf"
   status = 200
   force = true
 
 [[redirects]]
-  from = "/api/auth/otp/request/"
-  to = "/.netlify/functions/user-otp?action=request"
+  from = "/api/auth/csrf/"
+  to = "/.netlify/functions/admin-auth?action=csrf"
   status = 200
   force = true
 
 [[redirects]]
-  from = "/api/auth/otp/verify"
-  to = "/.netlify/functions/user-otp?action=verify"
+  from = "/api/auth/login"
+  to = "/.netlify/functions/admin-auth?action=login"
   status = 200
   force = true
 
 [[redirects]]
-  from = "/api/auth/otp/verify/"
-  to = "/.netlify/functions/user-otp?action=verify"
+  from = "/api/auth/login/"
+  to = "/.netlify/functions/admin-auth?action=login"
   status = 200
   force = true
 
 [[redirects]]
-  from = "/api/auth/otp/me"
-  to = "/.netlify/functions/user-otp?action=me"
+  from = "/api/auth/me"
+  to = "/.netlify/functions/admin-auth?action=me"
   status = 200
   force = true
 
 [[redirects]]
-  from = "/api/auth/otp/me/"
-  to = "/.netlify/functions/user-otp?action=me"
+  from = "/api/auth/me/"
+  to = "/.netlify/functions/admin-auth?action=me"
   status = 200
   force = true
 
 [[redirects]]
-  from = "/api/auth/otp/logout"
-  to = "/.netlify/functions/user-otp?action=logout"
+  from = "/api/auth/logout"
+  to = "/.netlify/functions/admin-auth?action=logout"
   status = 200
   force = true
 
 [[redirects]]
-  from = "/api/auth/otp/logout/"
-  to = "/.netlify/functions/user-otp?action=logout"
-  status = 200
-  force = true
-
-# Admin Email OTP API routed to Netlify Function (stateless HMAC-SHA256, works on Netlify with no extra server)
-[[redirects]]
-  from = "/api/admin/otp/request"
-  to = "/.netlify/functions/admin-otp?action=request"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/admin/otp/request/"
-  to = "/.netlify/functions/admin-otp?action=request"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/admin/otp/verify"
-  to = "/.netlify/functions/admin-otp?action=verify"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/admin/otp/verify/"
-  to = "/.netlify/functions/admin-otp?action=verify"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/admin/otp/me"
-  to = "/.netlify/functions/admin-otp?action=me"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/admin/otp/me/"
-  to = "/.netlify/functions/admin-otp?action=me"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/admin/otp/logout"
-  to = "/.netlify/functions/admin-otp?action=logout"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/admin/otp/logout/"
-  to = "/.netlify/functions/admin-otp?action=logout"
+  from = "/api/auth/logout/"
+  to = "/.netlify/functions/admin-auth?action=logout"
   status = 200
   force = true
 

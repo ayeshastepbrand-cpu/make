@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0B0C10">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" sizes="192x192" href="../../icons/icon-192.png">
-  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../styles.css?v=5">
   <style>
     .admin-shell {
       min-height: 100dvh;
@@ -34,6 +34,12 @@
       display: flex;
       align-items: center;
       gap: 12px;
+    }
+    .admin-head .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      flex-shrink: 0;
     }
     .admin-badge {
       display: inline-flex;
@@ -150,7 +156,7 @@
         </div>
 
         <div class="pin-row">
-          <span style="font-size:12px;color:var(--muted);">No OTP required</span>
+          <span style="font-size:12px;color:var(--muted);">Protected Admin Access</span>
           <a class="forgot-link" href="/admin/forgot-password/">Forgot Password?</a>
         </div>
 
@@ -163,7 +169,7 @@
     </section>
   </main>
 
-  <script src="../../config.js?v=4"></script>
-  <script src="./admin-login.js?v=4" defer></script>
+  <script src="../../config.js?v=6"></script>
+  <script src="./admin-login.js?v=6" defer></script>
 </body>
 </html>

@@ -212,28 +212,16 @@ private fun AppRoot(
             session = activeSession,
             onSignOut = {
                 val tokenToRevoke = activeSession.token
-                val isOtpAdmin = activeSession.authMethod == "email_otp"
-                val isUserOtp = activeSession.authMethod == "user_email_otp"
                 passwordSession = null
                 scope.launch {
-                    passwordAuthClient.logout(
-                        tokenToRevoke,
-                        isOtpAdminSession = isOtpAdmin,
-                        isUserOtpSession = isUserOtp,
-                    )
+                    passwordAuthClient.logout(tokenToRevoke)
                 }
             },
             onSwitchToGoogle = {
                 val tokenToRevoke = activeSession.token
-                val isOtpAdmin = activeSession.authMethod == "email_otp"
-                val isUserOtp = activeSession.authMethod == "user_email_otp"
                 passwordSession = null
                 scope.launch {
-                    passwordAuthClient.logout(
-                        tokenToRevoke,
-                        isOtpAdminSession = isOtpAdmin,
-                        isUserOtpSession = isUserOtp,
-                    )
+                    passwordAuthClient.logout(tokenToRevoke)
                 }
             },
         )

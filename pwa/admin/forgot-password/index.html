@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" type="image/png" sizes="192x192" href="../../icons/icon-192.png">
-  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../styles.css?v=5">
   <style>
     .admin-shell {
       min-height: 100dvh;
@@ -35,6 +35,12 @@
       display: flex;
       align-items: center;
       gap: 12px;
+    }
+    .admin-head .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      flex-shrink: 0;
     }
     .admin-badge {
       display: inline-flex;
@@ -155,12 +161,12 @@
       </form>
 
       <p class="admin-helper-note">
-        For security, reset links expire after 15 minutes and can only be used once. Emails are sent only after deploying <code>stream-proxy</code> with <code>ADMIN_EMAIL</code>, <code>RESET_TOKEN_SECRET</code>, <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, and <code>SMTP_PASS</code> configured.
+        For security, reset links expire after 15 minutes and can only be used once. Emails are sent when <code>SMTP_USER</code> (Gmail), <code>SMTP_PASS</code> (16-char Google App Password), and <code>RESET_TOKEN_SECRET</code> are set in Netlify Site Environment Variables (<code>smtp.gmail.com:465</code> is configured automatically).
       </p>
     </section>
   </main>
 
-  <script src="../../config.js?v=2"></script>
-  <script src="./forgot-password.js?v=2" defer></script>
+  <script src="../../config.js?v=5"></script>
+  <script src="./forgot-password.js?v=5" defer></script>
 </body>
 </html>

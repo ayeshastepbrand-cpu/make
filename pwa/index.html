@@ -55,12 +55,23 @@
       }
 
       var forcePwa = params.get("mode") === "pwa" || params.get("noapp") === "1";
+      var forceDesktop = params.get("mode") === "desktop";
+      var isDesktop = !isIOS && !isAndroid && !isStandalone && !forcePwa;
       var pwaParams = new URLSearchParams(params.toString());
       pwaParams.set("mode", "pwa");
       var pwaUrl = window.location.origin + "/app.html?" + pwaParams.toString() + (window.location.hash || "");
 
-      // Automatically redirect iOS/iPadOS, standalone PWA launches, forced PWA, and desktop to the PWA interface
-      if (isIOS || isStandalone || forcePwa || !isAndroid) {
+      // Route Desktop browsers to the widescreen Desktop version
+      if (isDesktop || forceDesktop) {
+        var desktopParams = new URLSearchParams(params.toString());
+        desktopParams.set("mode", "desktop");
+        var desktopUrl = window.location.origin + "/app.html?" + desktopParams.toString() + (window.location.hash || "");
+        window.location.replace(desktopUrl);
+        return;
+      }
+
+      // Route iOS/iPadOS, standalone PWA launches, and forced PWA to the mobile PWA version
+      if (isIOS || isStandalone || forcePwa) {
         window.location.replace(pwaUrl);
         return;
       }
@@ -159,7 +170,7 @@
       <a id="download-app" class="btn btn-secondary hidden" href="#">Download Android App</a>
       <a id="continue-pwa" class="btn btn-ghost" href="/app.html?mode=pwa">Continue in Web App (PWA)</a>
     </div>
-    <p class="hint">Original short dramas, Live TV &amp; movies • Direct device streaming</p>
+    <p class="hint">Original short dramas, Live TV &amp; movies • MakeMyTV Player</p>
   </main>
   <noscript>
     <p style="text-align:center;margin-top:16px;"><a href="/app.html?mode=pwa" style="color:#FFB547;">Open MakeMyTV Web App</a></p>

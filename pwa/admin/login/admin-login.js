@@ -4,8 +4,11 @@
   const cfg = window.MAKEMYTV_CONFIG || {};
   const rawBase = typeof cfg.authBaseUrl === "string" ? cfg.authBaseUrl.trim().replace(/\/+$/, "") : "";
   const hasValidAbsolute = rawBase.length > 0 && /^https?:\/\//i.test(rawBase);
+  const rawHost = (() => { try { return hasValidAbsolute ? new URL(rawBase).hostname.toLowerCase() : ""; } catch { return ""; } })();
+  const curHost = (window.location.hostname || "").toLowerCase();
   const isSameOrigin = hasValidAbsolute && rawBase.toLowerCase() === window.location.origin.toLowerCase();
-  const apiBase = (!hasValidAbsolute || isSameOrigin) ? "" : rawBase;
+  const bothNetlify = rawHost.endsWith(".netlify.app") && curHost.endsWith(".netlify.app");
+  const apiBase = (!hasValidAbsolute || isSameOrigin || bothNetlify) ? "" : rawBase;
   const targetOriginLabel = apiBase || window.location.origin;
 
   const authorizedEmail = (typeof cfg.adminEmail === "string" && cfg.adminEmail.trim())
