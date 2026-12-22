@@ -80,22 +80,46 @@
   ];
 
   const LIVE_CHANNELS = [
-    { id: "sample_live_showcase", title: "MakeMyTV Showcase HD", desc: "MakeMyTV Live • Adaptive HD Showcase", category: "Entertainment", thumb: BASE_MP4 + "/images/BigBuckBunny.jpg", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-    { id: "sample_live_news", title: "Pulse Global News", desc: "24/7 Headlines & Live Signal Feed", category: "News", thumb: BASE_MP4 + "/images/ForBiggerMeltdowns.jpg", url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8" },
-    { id: "sample_live_scifi", title: "CineSci-Fi Live", desc: "Tears of Steel — Sci-Fi Feature Broadcast", category: "Movies", thumb: BASE_MP4 + "/images/TearsOfSteel.jpg", url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" },
-    { id: "sample_live_cinema", title: "Starlight Cinema", desc: "Sintel — Fantasy Feature & Indie Shorts", category: "Movies", thumb: BASE_MP4 + "/images/Sintel.jpg", url: "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8" },
-    { id: "sample_live_sports", title: "Arena Sports 1", desc: "High-Octane Highlights & Action Loop", category: "Sports", thumb: BASE_MP4 + "/images/ForBiggerBlazes.jpg", url: BASE_MP4 + "/ForBiggerBlazes.mp4" },
-    { id: "sample_live_motors", title: "Velocity Motor TV", desc: "Street & Track Reels — Continuous Feed", category: "Sports", thumb: BASE_MP4 + "/images/ForBiggerJoyrides.jpg", url: BASE_MP4 + "/ForBiggerJoyrides.mp4" },
-    { id: "sample_live_docs", title: "Terra World Docs", desc: "Great Escapes — Landscapes & Discovery", category: "Documentary", thumb: BASE_MP4 + "/images/ForBiggerEscapes.jpg", url: BASE_MP4 + "/ForBiggerEscapes.mp4" },
-    { id: "sample_live_kids", title: "Spark Kids & Toons", desc: "Family Fun & Animated Adventures", category: "Kids", thumb: BASE_MP4 + "/images/ForBiggerFun.jpg", url: BASE_MP4 + "/ForBiggerFun.mp4" },
-    { id: "sample_live_music", title: "Studio Pulse Music", desc: "Visual Sessions & Ambient Cinema", category: "Music", thumb: BASE_MP4 + "/images/ElephantsDream.jpg", url: BASE_MP4 + "/ElephantsDream.mp4" }
+    { id: "sample_live_showcase", title: "MakeMyTV Showcase HD", desc: "MakeMyTV Live • Adaptive HD Showcase", category: "Entertainment", thumb: "./assets/img_thumb_music.jpg", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
+    { id: "sample_live_news", title: "Pulse Global News", desc: "24/7 Headlines & Live Signal Feed", category: "News", thumb: "./assets/img_thumb_news.jpg", url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8" },
+    { id: "sample_live_scifi", title: "CineSci-Fi Live", desc: "Tears of Steel — Sci-Fi Feature Broadcast", category: "Movies", thumb: "./assets/img_thumb_scifi.jpg", url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" },
+    { id: "sample_live_cinema", title: "Starlight Cinema", desc: "Sintel — Fantasy Feature & Indie Shorts", category: "Movies", thumb: "./assets/img_thumb_docs.jpg", url: "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8" },
+    { id: "sample_live_sports", title: "Arena Sports 1", desc: "High-Octane Highlights & Action Loop", category: "Sports", thumb: "./assets/img_thumb_sports.jpg", url: BASE_MP4 + "/ForBiggerBlazes.mp4" },
+    { id: "sample_live_motors", title: "Velocity Motor TV", desc: "Street & Track Reels — Continuous Feed", category: "Sports", thumb: "./assets/img_thumb_sports.jpg", url: BASE_MP4 + "/ForBiggerJoyrides.mp4" },
+    { id: "sample_live_docs", title: "Terra World Docs", desc: "Great Escapes — Landscapes & Discovery", category: "Documentary", thumb: "./assets/img_thumb_docs.jpg", url: BASE_MP4 + "/ForBiggerEscapes.mp4" },
+    { id: "sample_live_kids", title: "Spark Kids & Toons", desc: "Family Fun & Animated Adventures", category: "Kids", thumb: "./assets/img_thumb_music.jpg", url: BASE_MP4 + "/ForBiggerFun.mp4" },
+    { id: "sample_live_music", title: "Studio Pulse Music", desc: "Visual Sessions & Ambient Cinema", category: "Music", thumb: "./assets/img_thumb_music.jpg", url: BASE_MP4 + "/ElephantsDream.mp4" }
   ];
 
   const MOVIES = [
-    { id: "sample_movie_bbb", title: "Big Buck Bunny", category: "Animation", duration: "10 min", desc: "A giant, gentle rabbit faces three mischievous rodents in this beloved open-source animated classic.", thumb: BASE_MP4 + "/images/BigBuckBunny.jpg", url: BASE_MP4 + "/BigBuckBunny.mp4" },
-    { id: "sample_movie_sintel", title: "Sintel", category: "Fantasy", duration: "15 min", desc: "A young wanderer travels across perilous lands searching for a baby dragon she once rescued.", thumb: BASE_MP4 + "/images/Sintel.jpg", url: BASE_MP4 + "/Sintel.mp4" },
-    { id: "sample_movie_tos", title: "Tears of Steel", category: "Sci-Fi", duration: "12 min", desc: "Sci-fi warriors and scientists gather in Amsterdam to stop a swarm of robots from ending civilization.", thumb: BASE_MP4 + "/images/TearsOfSteel.jpg", url: BASE_MP4 + "/TearsOfSteel.mp4" }
+    { id: "sample_movie_bbb", title: "Big Buck Bunny", category: "Animation", duration: "10 min", desc: "A giant, gentle rabbit faces three mischievous rodents in this beloved open-source animated classic.", thumb: "./assets/img_thumb_docs.jpg", url: BASE_MP4 + "/BigBuckBunny.mp4" },
+    { id: "sample_movie_sintel", title: "Sintel", category: "Fantasy", duration: "15 min", desc: "A young wanderer travels across perilous lands searching for a baby dragon she once rescued.", thumb: "./assets/img_thumb_music.jpg", url: BASE_MP4 + "/Sintel.mp4" },
+    { id: "sample_movie_tos", title: "Tears of Steel", category: "Sci-Fi", duration: "12 min", desc: "Sci-fi warriors and scientists gather in Amsterdam to stop a swarm of robots from ending civilization.", thumb: "./assets/img_thumb_scifi.jpg", url: BASE_MP4 + "/TearsOfSteel.mp4" }
   ];
+
+  function resolveThumb(rawUrl, id) {
+    const u = typeof rawUrl === "string" ? rawUrl.trim() : "";
+    const low = u.toLowerCase();
+    if (!u || low.includes("gtv-videos-bucket/sample/images/")) {
+      const k = String(id || "").toLowerCase();
+      if (low.includes("forbiggermeltdowns") || k.includes("news")) return "./assets/img_thumb_news.jpg";
+      if (low.includes("tearsofsteel") || k.includes("scifi") || k.includes("tos")) return "./assets/img_thumb_scifi.jpg";
+      if (low.includes("forbiggerblazes") || low.includes("forbiggerjoyrides") || k.includes("sports") || k.includes("motors")) return "./assets/img_thumb_sports.jpg";
+      if (low.includes("forbiggerescapes") || low.includes("bigbuckbunny") || k.includes("docs") || k.includes("bbb") || k.includes("cinema")) return "./assets/img_thumb_docs.jpg";
+      return "./assets/img_thumb_music.jpg";
+    }
+    return u;
+  }
+
+  function applyImg(img, src, alt, fallback) {
+    const fb = fallback || "./assets/img_thumb_docs.jpg";
+    img.alt = alt || "MakeMyTV";
+    img.addEventListener("error", function onErr() {
+      img.removeEventListener("error", onErr);
+      if (img.getAttribute("src") !== fb) img.src = fb;
+    });
+    img.src = src || fb;
+  }
 
   const CATEGORIES = ["All", "Entertainment", "News", "Movies", "Sports", "Documentary", "Kids", "Music"];
 
@@ -381,8 +405,7 @@
     const heroCard = document.getElementById("hero-card");
     heroCard.replaceChildren();
     const bg = el("img", "hero-bg");
-    bg.src = hero.poster;
-    bg.alt = hero.title;
+    applyImg(bg, hero.poster, hero.title, "./assets/img_thumb_music.jpg");
     const scrim = el("div", "hero-scrim");
     const content = el("div", "hero-content");
     const badges = el("div", "badge-row");
@@ -411,8 +434,7 @@
       const card = el("button", "poster-card");
       card.type = "button";
       const img = el("img");
-      img.src = s.poster;
-      img.alt = s.title;
+      applyImg(img, s.poster, s.title, "./assets/img_thumb_music.jpg");
       const top = el("div", "poster-top");
       top.append(el("span", "badge badge-hot", s.badge), el("span", "badge badge-ai", "AI CAST"));
       const info = el("div", "poster-info");
@@ -432,8 +454,7 @@
       const card = el("button", "mini-card");
       card.type = "button";
       const img = el("img", "mini-thumb");
-      img.src = ch.thumb;
-      img.alt = ch.title;
+      applyImg(img, resolveThumb(ch.thumb, ch.id), ch.title, "./assets/img_thumb_music.jpg");
       img.loading = "lazy";
       const body = el("div", "mini-body");
       body.append(el("span", "badge badge-live", "LIVE"), el("div", "mini-title", ch.title), el("div", "section-sub", ch.category));
@@ -451,8 +472,7 @@
       const card = el("button", "mini-card");
       card.type = "button";
       const img = el("img", "mini-thumb");
-      img.src = m.thumb;
-      img.alt = m.title;
+      applyImg(img, resolveThumb(m.thumb, m.id), m.title, "./assets/img_thumb_docs.jpg");
       img.loading = "lazy";
       const body = el("div", "mini-body");
       body.append(el("div", "mini-title", m.title), el("div", "section-sub", m.category + " • " + m.duration));
@@ -487,8 +507,7 @@
       const row = el("button", "channel-row" + (state.activeLive && state.activeLive.id === ch.id ? " active" : ""));
       row.type = "button";
       const img = el("img", "channel-thumb");
-      img.src = ch.thumb;
-      img.alt = ch.title;
+      applyImg(img, resolveThumb(ch.thumb, ch.id), ch.title, "./assets/img_thumb_music.jpg");
       img.loading = "lazy";
       const info = el("div", "channel-info");
       info.append(el("div", "channel-title", ch.title), el("div", "section-sub", ch.category + " • " + ch.desc));
@@ -519,8 +538,7 @@
       const card = el("button", "movie-card");
       card.type = "button";
       const img = el("img", "mini-thumb");
-      img.src = m.thumb;
-      img.alt = m.title;
+      applyImg(img, resolveThumb(m.thumb, m.id), m.title, "./assets/img_thumb_docs.jpg");
       img.loading = "lazy";
       const body = el("div", "mini-body");
       body.append(el("div", "mini-title", m.title), el("div", "section-sub", m.category + " • " + m.duration));
@@ -544,8 +562,7 @@
       const row = el("button", "channel-row");
       row.type = "button";
       const img = el("img", "channel-thumb");
-      img.src = item.thumb || "./assets/logo.jpg";
-      img.alt = item.title;
+      applyImg(img, resolveThumb(item.thumb, item.id), item.title, "./assets/logo.jpg");
       const info = el("div", "channel-info");
       info.append(el("div", "channel-title", item.title), el("div", "section-sub", item.subtitle || "Saved"));
       row.append(img, info);

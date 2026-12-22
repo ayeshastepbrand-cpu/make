@@ -1,118 +1,115 @@
-(() => {
-  "use strict";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {
+  GoogleAuthProvider,
+  browserLocalPersistence,
+  getAuth,
+  onAuthStateChanged,
+  setPersistence,
+  signInWithPopup,
+  signOut,
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
-  const cfg = window.MAKEMYTV_CONFIG || {};
-  const rawBase = typeof cfg.authBaseUrl === "string" ? cfg.authBaseUrl.trim().replace(/\/+$/, "") : "";
-  const hasValidAbsolute = rawBase.length > 0 && /^https?:\/\//i.test(rawBase);
-  const rawHost = (() => { try { return hasValidAbsolute ? new URL(rawBase).hostname.toLowerCase() : ""; } catch { return ""; } })();
-  const curHost = (window.location.hostname || "").toLowerCase();
-  const isSameOrigin = hasValidAbsolute && rawBase.toLowerCase() === window.location.origin.toLowerCase();
-  const bothNetlify = rawHost.endsWith(".netlify.app") && curHost.endsWith(".netlify.app");
-  const apiBase = (!hasValidAbsolute || isSameOrigin || bothNetlify) ? "" : rawBase;
-  const targetOriginLabel = apiBase || window.location.origin;
+const cfg = window.MAKEMYTV_CONFIG || {};
+const allowedEmails = Array.isArray(cfg.allowedAdminEmails) && cfg.allowedAdminEmails.length > 0
+  ? cfg.allowedAdminEmails.map((e) => String(e || "").trim().toLowerCase()).filter(Boolean)
+  : ["delhi.stepbrand@gmail.com", "ayesha.stepbrand@gmail.com"];
+const allowedSet = new Set(allowedEmails);
 
-  const authorizedEmail = (typeof cfg.adminEmail === "string" && cfg.adminEmail.trim())
-    ? cfg.adminEmail.trim()
-    : "delhi.stepbrand@gmail.com";
-  const TOKEN_KEY = "makemytv_admin_token";
+const authorizedEmailsEl = document.getElementById("authorized-admin-emails");
+const errorBannerEl = document.getElementById("admin-error-banner");
+const googleBtn = document.getElementById("google-admin-btn");
+const googleBtnLabel = document.getElementById("google-admin-btn-label");
 
-  const authorizedEmailEl = document.getElementById("authorized-admin-email");
-  const errorBannerEl = document.getElementById("admin-error-banner");
-  const form = document.getElementById("admin-login-form");
-  const emailInput = document.getElementById("admin-email-input");
-  const pinInput = document.getElementById("admin-pin-input");
-  const submitBtn = document.getElementById("admin-login-btn");
+if (authorizedEmailsEl) {
+  authorizedEmailsEl.textContent = allowedEmails.join(" • ");
+}
 
-  if (authorizedEmailEl) authorizedEmailEl.textContent = authorizedEmail;
-  if (emailInput && !emailInput.value) emailInput.value = authorizedEmail;
+function showError(message) {
+  if (!errorBannerEl) return;
+  errorBannerEl.textContent = String(message || "");
+  errorBannerEl.classList.remove("hidden");
+}
 
-  function showError(message) {
-    if (!errorBannerEl) return;
-    errorBannerEl.textContent = String(message || "");
-    errorBannerEl.classList.remove("hidden");
-  }
+function clearError() {
+  if (!errorBannerEl) return;
+  errorBannerEl.textContent = "";
+  errorBannerEl.classList.add("hidden");
+}
 
-  function clearError() {
-    if (!errorBannerEl) return;
-    errorBannerEl.textContent = "";
-    errorBannerEl.classList.add("hidden");
-  }
+function isAuthorizedUser(user) {
+  if (!user || !user.email || user.emailVerified !== true) return false;
+  return allowedSet.has(String(user.email).trim().toLowerCase());
+}
 
-  const reason = new URLSearchParams(window.location.search || "").get("reason");
-  if (reason === "unauthorized") {
-    showError(`Access restricted to authorized Admin accounts (${authorizedEmail}).`);
-  } else if (reason === "expired") {
-    showError("Your admin session expired. Sign in again to continue.");
-  }
+const reason = new URLSearchParams(window.location.search || "").get("reason");
+if (reason === "unauthorized") {
+  showError(`Access restricted to authorized Admin Gmail accounts (${allowedEmails.join(", ")}).`);
+} else if (reason === "expired") {
+  showError("Please sign in with your authorized Admin Gmail account to continue.");
+}
 
-  if (pinInput) {
-    pinInput.addEventListener("input", () => {
-      const digits = pinInput.value.replace(/\D/g, "").slice(0, 8);
-      if (pinInput.value !== digits) pinInput.value = digits;
-    });
-  }
+const firebaseConfig = {
+  apiKey: cfg.firebaseApiKey || "",
+  authDomain: cfg.firebaseAuthDomain || `${cfg.firebaseProjectId || "gen-lang-client-0531953026"}.firebaseapp.com`,
+  projectId: cfg.firebaseProjectId || "gen-lang-client-0531953026",
+};
 
-  async function fetchCsrfToken() {
-    const res = await fetch(`${apiBase}/api/auth/csrf`, {
-      method: "GET",
-      credentials: "include",
-      headers: { Accept: "application/json" },
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.csrfToken) {
-      throw new Error(data.error || "Could not obtain security token from server.");
-    }
-    return data.csrfToken;
-  }
+if (!firebaseConfig.apiKey) {
+  showError("Google Sign-In is missing Firebase configuration in config.js.");
+  if (googleBtn) googleBtn.disabled = true;
+} else {
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    clearError();
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-    const email = (emailInput.value || "").trim().toLowerCase();
-    const password = (pinInput.value || "").replace(/\D/g, "");
-    if (!email || !email.includes("@")) {
-      showError("Enter a valid admin email address.");
-      return;
-    }
-    if (!/^\d{6,8}$/.test(password)) {
-      showError("Enter your 6 to 8 digit numeric PIN.");
-      return;
-    }
+  let signingIn = false;
 
-    const prevLabel = submitBtn.textContent;
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Signing in…";
-
-    try {
-      const csrfToken = await fetchCsrfToken();
-      const res = await fetch(`${apiBase}/api/auth/login`, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "X-CSRF-Token": csrfToken,
-        },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.token) {
-        if (res.status === 404) {
-          showError(`Login server (/api/auth/login) is not deployed on ${targetOriginLabel} yet. Use Google Sign-In on the Android app or deploy stream-proxy.`);
-          return;
-        }
-        showError(data.error || "Invalid email or PIN. Please try again.");
-        return;
-      }
-      sessionStorage.setItem(TOKEN_KEY, data.token);
-      pinInput.value = "";
+  onAuthStateChanged(auth, async (user) => {
+    if (!user || signingIn) return;
+    if (isAuthorizedUser(user)) {
       window.location.replace("/admin/dashboard/");
-    } catch {
-      showError(`Could not connect to ${targetOriginLabel}/api/auth/login. Deploy stream-proxy for web PIN login, or use Direct Admin Google Sign-In on Android.`);
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = prevLabel;
+    } else {
+      await signOut(auth).catch(() => {});
+      showError(`Access denied for ${user.email || "this account"}. Only authorized Admin Gmail accounts are allowed.`);
     }
   });
-})();
+
+  if (googleBtn) {
+    googleBtn.addEventListener("click", async () => {
+      clearError();
+      signingIn = true;
+      googleBtn.disabled = true;
+      if (googleBtnLabel) googleBtnLabel.textContent = "Opening Google…";
+      try {
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        if (!isAuthorizedUser(user)) {
+          await signOut(auth).catch(() => {});
+          showError(`Access denied for ${user?.email || "this account"}. Please sign in with ${allowedEmails.join(" or ")}.`);
+          return;
+        }
+        window.location.replace("/admin/dashboard/");
+      } catch (err) {
+        const code = err && err.code ? String(err.code) : "";
+        if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+          showError("Google sign-in popup was closed. Please try again.");
+        } else if (code === "auth/popup-blocked") {
+          showError("Popup was blocked by your browser. Please allow popups for this site and click Continue with Google again.");
+        } else if (code === "auth/unauthorized-domain") {
+          showError(`Add "${window.location.hostname}" to Firebase Console → Authentication → Settings → Authorized domains to enable direct Gmail sign-in here.`);
+        } else if (code === "auth/operation-not-allowed") {
+          showError("Enable the Google sign-in provider in Firebase Console → Authentication → Sign-in method.");
+        } else {
+          showError("Could not complete Google Sign-In. Please check your connection and try again.");
+        }
+      } finally {
+        signingIn = false;
+        googleBtn.disabled = false;
+        if (googleBtnLabel) googleBtnLabel.textContent = "Continue with Google";
+      }
+    });
+  }
+}

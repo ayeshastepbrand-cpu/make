@@ -293,7 +293,7 @@ object StarterStreams {
             category = "Animation",
             streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
             sourcePageUrl = null,
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
+            thumbnailUrl = null,
             durationLabel = "10 min",
             qualityLabel = "HD",
             language = "English",
@@ -307,7 +307,7 @@ object StarterStreams {
             category = "Fantasy",
             streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
             sourcePageUrl = null,
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg",
+            thumbnailUrl = null,
             durationLabel = "15 min",
             qualityLabel = "HD",
             language = "English",
@@ -321,7 +321,7 @@ object StarterStreams {
             category = "Sci-Fi",
             streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
             sourcePageUrl = null,
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/TearsOfSteel.jpg",
+            thumbnailUrl = null,
             durationLabel = "12 min",
             qualityLabel = "HD",
             language = "English",
@@ -335,7 +335,7 @@ object StarterStreams {
             category = "Showcase",
             streamUrl = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
             sourcePageUrl = null,
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg",
+            thumbnailUrl = null,
             durationLabel = "LIVE",
             qualityLabel = "Adaptive",
             language = "Global",
@@ -370,7 +370,7 @@ object SampleLiveChannels {
             mediaType = MediaType.LIVE_TV.name,
             category = "Entertainment",
             streamUrl = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
+            thumbnailUrl = null,
             durationLabel = "LIVE",
             qualityLabel = "Adaptive",
             language = "English",
@@ -385,7 +385,7 @@ object SampleLiveChannels {
             mediaType = MediaType.LIVE_TV.name,
             category = "News",
             streamUrl = "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerMeltdowns.jpg",
+            thumbnailUrl = null,
             durationLabel = "LIVE",
             qualityLabel = "Adaptive",
             language = "English",
@@ -400,7 +400,7 @@ object SampleLiveChannels {
             mediaType = MediaType.LIVE_TV.name,
             category = "Movies",
             streamUrl = "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/TearsOfSteel.jpg",
+            thumbnailUrl = null,
             durationLabel = "LIVE",
             qualityLabel = "Adaptive",
             language = "English",
@@ -415,7 +415,7 @@ object SampleLiveChannels {
             mediaType = MediaType.LIVE_TV.name,
             category = "Movies",
             streamUrl = "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8",
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg",
+            thumbnailUrl = null,
             durationLabel = "LIVE",
             qualityLabel = "Adaptive",
             language = "English",
@@ -430,7 +430,7 @@ object SampleLiveChannels {
             mediaType = MediaType.LIVE_TV.name,
             category = "Sports",
             streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg",
+            thumbnailUrl = null,
             durationLabel = "LIVE",
             qualityLabel = "HD",
             language = "Global",
@@ -445,7 +445,7 @@ object SampleLiveChannels {
             mediaType = MediaType.LIVE_TV.name,
             category = "Sports",
             streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerJoyrides.jpg",
+            thumbnailUrl = null,
             durationLabel = "LIVE",
             qualityLabel = "HD",
             language = "Global",
@@ -460,7 +460,7 @@ object SampleLiveChannels {
             mediaType = MediaType.LIVE_TV.name,
             category = "Documentary",
             streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg",
+            thumbnailUrl = null,
             durationLabel = "LIVE",
             qualityLabel = "HD",
             language = "English",
@@ -475,7 +475,7 @@ object SampleLiveChannels {
             mediaType = MediaType.LIVE_TV.name,
             category = "Kids",
             streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerFun.jpg",
+            thumbnailUrl = null,
             durationLabel = "LIVE",
             qualityLabel = "HD",
             language = "Global",
@@ -490,7 +490,7 @@ object SampleLiveChannels {
             mediaType = MediaType.LIVE_TV.name,
             category = "Music",
             streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg",
+            thumbnailUrl = null,
             durationLabel = "LIVE",
             qualityLabel = "HD",
             language = "Global",
@@ -499,6 +499,35 @@ object SampleLiveChannels {
             createdBy = "sample",
         ),
     )
+
+    fun localThumbnailResFor(url: String?, idOrTitle: String? = null): Int? {
+        val rawUrl = url?.trim()?.lowercase(Locale.US).orEmpty()
+        if (rawUrl.contains("gtv-videos-bucket/sample/images/")) {
+            return when {
+                rawUrl.contains("forbiggermeltdowns") -> com.example.R.drawable.img_thumb_news
+                rawUrl.contains("tearsofsteel") -> com.example.R.drawable.img_thumb_scifi
+                rawUrl.contains("forbiggerblazes") -> com.example.R.drawable.img_thumb_sports
+                rawUrl.contains("forbiggerjoyrides") -> com.example.R.drawable.img_thumb_sports
+                rawUrl.contains("forbiggerescapes") -> com.example.R.drawable.img_thumb_docs
+                rawUrl.contains("bigbuckbunny") -> com.example.R.drawable.img_thumb_docs
+                rawUrl.contains("sintel") -> com.example.R.drawable.img_thumb_music
+                rawUrl.contains("forbiggerfun") -> com.example.R.drawable.img_thumb_music
+                rawUrl.contains("elephantsdream") -> com.example.R.drawable.img_thumb_music
+                else -> com.example.R.drawable.img_live_tv_banner_1797602279582
+            }
+        }
+        val key = idOrTitle?.trim()?.lowercase(Locale.US).orEmpty()
+        return when {
+            key.contains("showcase") || key.contains("mux hls") -> com.example.R.drawable.img_thumb_music
+            key.contains("news") -> com.example.R.drawable.img_thumb_news
+            key.contains("scifi") || key.contains("sci-fi") || key.contains("tears of steel") -> com.example.R.drawable.img_thumb_scifi
+            key.contains("cinema") || key.contains("sintel") -> com.example.R.drawable.img_thumb_music
+            key.contains("sports") || key.contains("motors") || key.contains("arena") || key.contains("velocity") -> com.example.R.drawable.img_thumb_sports
+            key.contains("docs") || key.contains("terra") || key.contains("big buck bunny") -> com.example.R.drawable.img_thumb_docs
+            key.contains("kids") || key.contains("music") || key.contains("studio pulse") -> com.example.R.drawable.img_thumb_music
+            else -> null
+        }
+    }
 
     fun mergeWithPublished(
         publishedLive: List<MediaItem>,

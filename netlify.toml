@@ -1,78 +1,24 @@
 [build]
   publish = "pwa"
-  functions = "netlify/functions"
 
-[functions]
-  node_bundler = "esbuild"
-  included_files = ["stream-proxy/admin-reset.mjs", "stream-proxy/mailer.mjs", "stream-proxy/password-auth.mjs"]
-
-# Admin Email & PIN Login API routed to Netlify Function (stateless HMAC-SHA256 + scrypt, zero hardcoded PIN)
+# Legacy password-reset URL redirects straight to direct Gmail Admin Login
 [[redirects]]
-  from = "/api/auth/csrf"
-  to = "/.netlify/functions/admin-auth?action=csrf"
-  status = 200
+  from = "/admin/forgot-password"
+  to = "/admin/login/"
+  status = 302
   force = true
 
 [[redirects]]
-  from = "/api/auth/csrf/"
-  to = "/.netlify/functions/admin-auth?action=csrf"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/auth/login"
-  to = "/.netlify/functions/admin-auth?action=login"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/auth/login/"
-  to = "/.netlify/functions/admin-auth?action=login"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/auth/me"
-  to = "/.netlify/functions/admin-auth?action=me"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/auth/me/"
-  to = "/.netlify/functions/admin-auth?action=me"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/auth/logout"
-  to = "/.netlify/functions/admin-auth?action=logout"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/auth/logout/"
-  to = "/.netlify/functions/admin-auth?action=logout"
-  status = 200
-  force = true
-
-# Admin Forgot Password API routed to Netlify Function (legacy route kept active)
-[[redirects]]
-  from = "/api/admin/forgot-password"
-  to = "/.netlify/functions/admin-forgot-password"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/admin/forgot-password/"
-  to = "/.netlify/functions/admin-forgot-password"
-  status = 200
+  from = "/admin/forgot-password/*"
+  to = "/admin/login/"
+  status = 302
   force = true
 
 # Optional: once stream-proxy is deployed to Cloud Run, uncomment below (replacing URL) to proxy
-# all /api/* routes (including persistent PIN login, reset-password, and masked video streaming):
+# masked video streaming routes:
 # [[redirects]]
-#   from = "/api/*"
-#   to = "https://YOUR-CLOUD-RUN-SERVICE.a.run.app/api/:splat"
+#   from = "/api/stream/*"
+#   to = "https://YOUR-CLOUD-RUN-SERVICE.a.run.app/api/stream/:splat"
 #   status = 200
 #   force = true
 
@@ -85,11 +31,6 @@
 [[redirects]]
   from = "/admin/login"
   to = "/admin/login/index.html"
-  status = 200
-
-[[redirects]]
-  from = "/admin/forgot-password"
-  to = "/admin/forgot-password/index.html"
   status = 200
 
 [[redirects]]

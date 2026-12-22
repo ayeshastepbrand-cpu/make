@@ -312,11 +312,16 @@ fun MediaPosterImage(
         MediaType.LIVE_TV -> R.drawable.img_live_tv_banner_1797602279582
         MediaType.MOVIE, MediaType.SERIES -> R.drawable.img_hero_fallback_1797602279484
     }
+    val mappedLocalRes = localRes
+        ?: com.example.data.SampleLiveChannels.localThumbnailResFor(url, contentDescription)
     val context = LocalContext.current
-    val imageModel = remember(context, localRes, url, fallbackRes) {
-        val data: Any = localRes ?: url?.takeIf { it.isNotBlank() } ?: fallbackRes
+    val imageModel = remember(context, mappedLocalRes, url, fallbackRes) {
+        val data: Any = mappedLocalRes
+            ?: url?.takeIf { it.isNotBlank() && !it.contains("gtv-videos-bucket/sample/images/", ignoreCase = true) }
+            ?: fallbackRes
         ImageRequest.Builder(context)
             .data(data)
+            .placeholder(fallbackRes)
             .error(fallbackRes)
             .precision(coil.size.Precision.INEXACT)
             .crossfade(false)

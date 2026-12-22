@@ -1,16 +1,21 @@
-const CACHE_NAME = "makemytv-pwa-v9";
+const CACHE_NAME = "makemytv-pwa-v10";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./app.html",
-  "./styles.css?v=9",
-  "./app.js?v=9",
+  "./styles.css?v=10",
+  "./app.js?v=10",
   "./manifest.webmanifest",
   "./assets/logo.jpg",
   "./assets/ishq_express.jpg",
   "./assets/raat_ka_raaz.jpg",
   "./assets/shahi_karz.jpg",
   "./assets/kala_signal.jpg",
+  "./assets/img_thumb_news.jpg",
+  "./assets/img_thumb_scifi.jpg",
+  "./assets/img_thumb_sports.jpg",
+  "./assets/img_thumb_docs.jpg",
+  "./assets/img_thumb_music.jpg",
   "./icons/icon-180.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
